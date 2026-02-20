@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\Effica.Api.props" />
+</Project>
