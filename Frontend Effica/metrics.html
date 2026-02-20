@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Effica | Métricas</title>
+
+  <style>
+    :root{
+      --bg1:#0b1220; --bg2:#0f2a4a; --card: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.14); --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.75); --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    html, body { height:100%; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text); overflow-x:hidden;
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(122, 92, 255,.35), transparent 60%),
+                  radial-gradient(900px 600px at 80% 0%, rgba(0, 210, 255,.22), transparent 55%),
+                  radial-gradient(1000px 700px at 70% 90%, rgba(255, 120, 200,.22), transparent 60%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    .bg-orb{
+      position: fixed; inset:-200px; pointer-events:none;
+      filter: blur(40px); opacity:.9;
+      animation: floaty 14s ease-in-out infinite alternate;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 210,.18), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(126, 90, 255,.22), transparent 45%),
+        radial-gradient(circle at 70% 85%, rgba(255, 140, 90,.18), transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(80, 170, 255,.16), transparent 45%);
+    }
+    @keyframes floaty{
+      0%{ transform: translate(-1%, -1%) scale(1); }
+      50%{ transform: translate(1.5%, -0.5%) scale(1.03); }
+      100%{ transform: translate(0.5%, 1.5%) scale(1.02); }
+    }
+    .app-layer{ position:relative; min-height:100%; padding: 22px 16px; }
+
+    .wrap{
+      width:min(980px, 100%);
+      margin: 0 auto;
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .btn{
+      appearance:none; border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.10); color: var(--text);
+      padding: 10px 14px; border-radius: 14px; cursor:pointer;
+      font-weight: 650;
+    }
+    .btn:hover{ background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.22); }
+
+    .panel{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding: 16px;
+    }
+
+    .grid{
+      margin-top: 12px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .kpi strong{ display:block; font-size: 13px; color: var(--muted); }
+    .kpi span{ display:block; font-size: 22px; margin-top: 6px; }
+
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-orb"></div>
+
+  <main class="app-layer">
+    <div class="wrap">
+      <header class="topbar">
+        <div>
+          <h2 style="margin:0;">Métricas</h2>
+          <div class="muted" style="color: rgba(255,255,255,.75); font-size:13px;">Resumen general desde el backend.</div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn" id="btnBack">Volver</button>
+          <button class="btn" id="btnLogout">Salir</button>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="grid">
+          <div class="kpi"><strong>Total grupos</strong><span id="kpiGroups">—</span></div>
+          <div class="kpi"><strong>Total tareas</strong><span id="kpiTasks">—</span></div>
+          <div class="kpi"><strong>Total usuarios</strong><span id="kpiUsers">—</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = "http://localhost:51376/api";
+    const token = localStorage.getItem("token");
+
+    if(!token) window.location.href = "login.html";
+
+    const headersAuth = () => ({
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "login.html";
+    });
+
+    document.getElementById("btnBack").addEventListener("click", () => {
+      
+      const rol = (localStorage.getItem("rol") || "").toLowerCase();
+      window.location.href = rol.includes("colab") ? "colaborador-dashboard.html" : "admin-dashboard.html";
+    });
+
+    async function loadMetrics(){
+      const res = await fetch(`${API_BASE}/metrics/summary`, { headers: headersAuth() });
+      const data = await res.json().catch(()=>({}));
+      if(!res.ok) return;
+
+      document.getElementById("kpiGroups").textContent = data.groups ?? "0";
+      document.getElementById("kpiTasks").textContent = data.tasks ?? "0";
+      document.getElementById("kpiUsers").textContent = data.users ?? "0";
+    }
+
+    loadMetrics();
+  </script>
+</body>
+</html>

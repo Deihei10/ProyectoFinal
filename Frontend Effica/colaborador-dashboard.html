@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Effica | Colaborador</title>
+
+  <style>
+    :root{
+      --bg1:#0b1220; --bg2:#0f2a4a; --card: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.14); --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.75); --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+      --ok: rgba(170,255,200,.95);
+      --err: rgba(255,180,180,.95);
+    }
+    html, body { height:100%; margin:0; }
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text); overflow-x:hidden;
+      background:#0b1220;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-200px;
+      z-index:-2;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(122, 92, 255,.35), transparent 60%),
+        radial-gradient(900px 600px at 80% 0%, rgba(0, 210, 255,.22), transparent 55%),
+        radial-gradient(1000px 700px at 70% 90%, rgba(255, 120, 200,.22), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+    }
+    .bg-orb{
+      position: fixed; inset:-220px; pointer-events:none;
+      filter: blur(46px); opacity:.95; z-index:-1;
+      animation: floaty 14s ease-in-out infinite alternate;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 210,.18), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(126, 90, 255,.22), transparent 45%),
+        radial-gradient(circle at 70% 85%, rgba(255, 140, 90,.18), transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(80, 170, 255,.16), transparent 45%);
+    }
+    @keyframes floaty{
+      0%{ transform: translate(-1%, -1%) scale(1); }
+      50%{ transform: translate(1.5%, -0.5%) scale(1.03); }
+      100%{ transform: translate(0.5%, 1.5%) scale(1.02); }
+    }
+
+    .wrap{
+      position:relative; min-height:100%;
+      padding: 18px 16px 28px;
+      max-width: 1400px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){ .wrap{ grid-template-columns: 1fr; } }
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar{ padding:14px; position:sticky; top:14px; height: fit-content; }
+    .brand{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding: 8px 8px 12px; }
+    .brand h1{ margin:0; font-size: 18px; letter-spacing:-.02em;}
+    .muted{ color: var(--muted); }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18);
+      font-size: 12px; color: var(--muted);
+      white-space: nowrap;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border:1px solid rgba(255,255,255,.14);
+      border-radius:999px; background: rgba(0,0,0,.14); font-size:13px;
+      margin: 6px 8px 0;
+    }
+    .nav{ display:flex; flex-direction:column; gap:8px; margin-top: 12px;}
+    .nav button{
+      width:100%; text-align:left;
+      padding: 11px 12px; border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      cursor:pointer;
+      font-weight: 800;
+      letter-spacing:.2px;
+    }
+    .nav button.active{
+      background: linear-gradient(135deg, rgba(126,90,255,.55), rgba(0,210,255,.35));
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .content{ padding: 14px; }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap; padding: 8px 8px 12px;
+    }
+    .topbar h2{ margin:0; font-size: 18px; letter-spacing:-.02em;}
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    button.btn{
+      padding: 10px 12px; border-radius: 14px; border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18); color: var(--text); outline:none; cursor:pointer; font-weight:800;
+    }
+    button.primary{
+      background: linear-gradient(135deg, rgba(126,90,255,.65), rgba(0,210,255,.45));
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .boardWrap{ padding: 12px; }
+    .boardHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; flex-wrap:wrap;
+      padding: 10px 12px;
+    }
+    .boardHeader .hint{ font-size: 13px; color: var(--muted); }
+    .board{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:12px;
+      padding: 12px;
+    }
+    @media (max-width: 1200px){ .board{ grid-template-columns: 1fr; } }
+    .column{
+      padding: 12px;
+      min-height: 260px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.14);
+    }
+    .colTitle{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; margin: 0 0 10px;
+      font-size: 14px; font-weight: 900;
+    }
+    .colCount{
+      font-size: 12px; color: var(--muted);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 999px; padding: 3px 9px;
+      background: rgba(0,0,0,.12);
+    }
+    .dropHover{ outline: 2px dashed rgba(255,255,255,.30); outline-offset: 6px; }
+
+    .taskCard{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 14px 36px rgba(0,0,0,.25);
+      padding: 10px;
+      margin-bottom: 10px;
+      cursor: grab;
+      user-select: none;
+    }
+    .taskCard.dragging{ opacity: .65; transform: scale(.99); }
+    .taskTitle{ font-weight: 900; margin-bottom: 6px; font-size: 13.5px; }
+    .taskDesc{ font-size: 13px; color: rgba(255,255,255,.82); white-space: pre-wrap; margin-bottom: 10px; }
+    .taskMeta{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .taskActions{ display:flex; gap:8px; justify-content:flex-end; }
+    .btn.small{ padding: 7px 10px; border-radius: 12px; font-size: 12px; font-weight: 900; }
+
+    /* Modal */
+    .modalBack{
+      position:fixed; inset:0; background: rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center; padding: 16px;
+      z-index: 1000;
+    }
+    .modal{ width:min(820px, 100%); padding: 14px; }
+    .modalTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding: 8px 8px 12px; }
+    .modalTop h3{ margin:0; font-size: 16px; }
+    .commentList{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.14);
+      border-radius: 16px; padding: 10px;
+      max-height: 300px; overflow:auto;
+    }
+    .commentItem{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      border-radius: 14px; padding: 10px;
+      margin-bottom: 8px;
+    }
+    .commentHead{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom: 6px; font-size: 12.5px; color: var(--muted); }
+    .commentBody{ font-size: 13px; white-space: pre-wrap; line-height: 1.35; }
+    textarea{
+      width:100%; padding: 10px 12px; border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.18); color: var(--text); outline:none;
+      min-height: 90px; resize: vertical;
+    }
+
+    .msg{ margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .ok{ color: var(--ok); }
+    .err{ color: var(--err); }
+  </style>
+</head>
+
+<body>
+  <div class="bg-orb"></div>
+
+  <div class="wrap">
+    <aside class="card sidebar">
+      <div class="brand">
+        <div>
+          <h1>Effica</h1>
+          <div class="muted" style="font-size:13px;">Panel colaborador</div>
+        </div>
+        <div class="pill" id="chipRole">Colaborador</div>
+      </div>
+
+      <div class="chip">
+        <span>👤</span>
+        <span id="chipUser">—</span>
+      </div>
+
+      <div class="nav">
+        <button id="navBoard" class="active">🧩 Mis tareas (Kanban)</button>
+        <button id="navChangePass">🔒 Cambiar contraseña</button>
+        <button id="navLogout">🚪 Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="card content">
+      <div class="topbar">
+        <h2>Mis tareas</h2>
+        <div class="btnRow">
+          <button class="btn" id="btnReload">Recargar</button>
+          <button class="btn primary" id="btnChangePassTop">Cambiar contraseña</button>
+          <button class="btn" id="btnLogoutTop">Salir</button>
+        </div>
+      </div>
+
+      <section class="card boardWrap">
+        <div class="boardHeader">
+          <div>
+            <div class="muted">Arrastra tus tarjetas entre columnas (drag & drop).</div>
+          </div>
+          <div class="muted" id="boardMsg"></div>
+        </div>
+
+        <div class="board">
+          <div class="column" data-status="Asignado">
+            <div class="colTitle">Pendiente <span class="colCount" id="cntAsignado">0</span></div>
+            <div id="colAsignado"></div>
+          </div>
+
+          <div class="column" data-status="En progreso">
+            <div class="colTitle">En proceso <span class="colCount" id="cntProgreso">0</span></div>
+            <div id="colProgreso"></div>
+          </div>
+
+          <div class="column" data-status="Novedad">
+            <div class="colTitle">Novedad <span class="colCount" id="cntNovedad">0</span></div>
+            <div id="colNovedad"></div>
+          </div>
+
+          <div class="column" data-status="Finalizado">
+            <div class="colTitle">Finalizado <span class="colCount" id="cntFinalizado">0</span></div>
+            <div id="colFinalizado"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal comentarios -->
+  <div class="modalBack" id="commentsModal">
+    <div class="card modal">
+      <div class="modalTop">
+        <div>
+          <h3 id="cmTitle">Comentarios</h3>
+          <div class="muted" id="cmSubtitle"></div>
+        </div>
+        <button class="btn" id="btnCloseModal">Cerrar</button>
+      </div>
+
+      <div class="commentList" id="cmList"></div>
+
+      <div style="margin-top:10px;">
+        <div class="muted" style="margin-bottom:6px;">Escribe un comentario:</div>
+        <textarea id="cmText" placeholder="Escribe aquí..."></textarea>
+        <div class="btnRow" style="margin-top:10px; justify-content:flex-end;">
+          <button class="btn primary" id="btnSendComment">Enviar</button>
+        </div>
+        <div class="msg" id="cmMsg"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = (localStorage.getItem("apiBase") || "http://localhost:51376/api").replace(/\/+$/, "");
+  const token = localStorage.getItem("token");
+  const userName = localStorage.getItem("name") || localStorage.getItem("nombre") || "Usuario";
+  const mustChangePassword = String(localStorage.getItem("mustChangePassword") || "false") === "true";
+
+  if(!token) location.href="login.html";
+  if(mustChangePassword) location.href="change-password.html";
+
+  document.getElementById("chipUser").textContent = userName;
+
+  function authHeaders(){
+    return { "Content-Type":"application/json", "Authorization":`Bearer ${token}` };
+  }
+
+  async function safeJson(res){
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if(ct.includes("application/json")){
+      try { return await res.json(); } catch { return null; }
+    }
+    try { const t = await res.text(); return t ? { message:t } : null; } catch { return null; }
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "").replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+
+  function fmtDate(d){
+    if(!d) return "—";
+    const dt = new Date(d);
+    if(isNaN(dt)) return "—";
+    return dt.toISOString().slice(0,10);
+  }
+
+  // UI actions
+  document.getElementById("navChangePass").onclick = ()=> location.href="change-password.html";
+  document.getElementById("btnChangePassTop").onclick = ()=> location.href="change-password.html";
+  document.getElementById("navLogout").onclick = logout;
+  document.getElementById("btnLogoutTop").onclick = logout;
+  document.getElementById("btnReload").onclick = loadMyBoard;
+
+  function logout(){
+    localStorage.clear();
+    location.href="login.html";
+  }
+
+  // Board
+  const colAsignado = document.getElementById("colAsignado");
+  const colProgreso = document.getElementById("colProgreso");
+  const colNovedad = document.getElementById("colNovedad");
+  const colFinalizado = document.getElementById("colFinalizado");
+
+  let tasks = [];
+  let draggingId = null;
+
+  function taskId(t){ return t?.id ?? t?.tareaId ?? t?.TareaId ?? 0; }
+
+  function statusOf(t){
+    return t?.estado || t?.Estado || "Asignado";
+  }
+
+  function setCounts(){
+    const c = (st)=> (tasks||[]).filter(x => statusOf(x)===st).length;
+    document.getElementById("cntAsignado").textContent = c("Asignado");
+    document.getElementById("cntProgreso").textContent = c("En progreso");
+    document.getElementById("cntNovedad").textContent = c("Novedad");
+    document.getElementById("cntFinalizado").textContent = c("Finalizado");
+  }
+
+  function render(){
+    colAsignado.innerHTML = "";
+    colProgreso.innerHTML = "";
+    colNovedad.innerHTML = "";
+    colFinalizado.innerHTML = "";
+
+    const byStatus = (st)=> (tasks||[]).filter(t => statusOf(t)===st);
+
+    const renderCard = (t)=>{
+      const id = taskId(t);
+      const title = t.titulo || t.Titulo || "";
+      const desc = t.descripcion || t.Descripcion || "";
+      const area = t.grupoNombre || t.areaNombre || t.nombreGrupo || "";
+      const prio = t.prioridad || t.Prioridad || "—";
+      const lim = fmtDate(t.fechaLimite || t.FechaLimite);
+
+      return `
+        <div class="taskCard" draggable="true" data-id="${id}">
+          <div class="taskTitle">${escapeHtml(title)}</div>
+          <div class="taskMeta">
+            ${area ? `<span class="pill">Área: ${escapeHtml(area)}</span>` : ""}
+            <span class="pill">${escapeHtml(prio)}</span>
+            <span class="pill">Límite: ${escapeHtml(lim)}</span>
+          </div>
+          <div class="taskDesc">${escapeHtml(desc)}</div>
+          <div class="taskActions">
+            <button class="btn small" onclick="openComments(${id})">Comentarios</button>
+          </div>
+        </div>
+      `;
+    };
+
+    for (const t of byStatus("Asignado")) colAsignado.insertAdjacentHTML("beforeend", renderCard(t));
+    for (const t of byStatus("En progreso")) colProgreso.insertAdjacentHTML("beforeend", renderCard(t));
+    for (const t of byStatus("Novedad")) colNovedad.insertAdjacentHTML("beforeend", renderCard(t));
+    for (const t of byStatus("Finalizado")) colFinalizado.insertAdjacentHTML("beforeend", renderCard(t));
+
+    setCounts();
+    wireDnD();
+  }
+
+  function wireDnD(){
+    document.querySelectorAll(".taskCard").forEach(card=>{
+      card.addEventListener("dragstart", (e)=>{
+        draggingId = Number(card.dataset.id);
+        card.classList.add("dragging");
+        e.dataTransfer.setData("text/plain", String(draggingId));
+      });
+      card.addEventListener("dragend", ()=>{
+        draggingId = null;
+        card.classList.remove("dragging");
+      });
+    });
+
+    document.querySelectorAll(".column").forEach(col=>{
+      col.addEventListener("dragover", (e)=>{ e.preventDefault(); col.classList.add("dropHover"); });
+      col.addEventListener("dragleave", ()=> col.classList.remove("dropHover"));
+      col.addEventListener("drop", async (e)=>{
+        e.preventDefault();
+        col.classList.remove("dropHover");
+        const newStatus = col.dataset.status;
+        const id = Number(e.dataTransfer.getData("text/plain")) || draggingId;
+        if(!id) return;
+        await updateStatus(id, newStatus);
+      });
+    });
+  }
+
+  async function loadMyBoard(){
+    const msg = document.getElementById("boardMsg");
+    msg.textContent = "Cargando...";
+    try{
+      // Endpoint principal + fallback
+      const urls = [
+        `${API_BASE}/tasks/my`,
+        `${API_BASE}/tasks/assigned-to-me`,
+        `${API_BASE}/tasks/me`
+      ];
+
+      let ok = false;
+      for (const url of urls){
+        const res = await fetch(url, { headers: authHeaders() });
+        const data = await safeJson(res);
+        if(res.ok){
+          tasks = Array.isArray(data) ? data : [];
+          ok = true;
+          break;
+        }
+      }
+      if(!ok) throw new Error("No se pudieron cargar tus tareas.");
+
+      msg.textContent = "Tareas cargadas.";
+      msg.className = "muted";
+      render();
+    }catch(e){
+      msg.textContent = e?.message || "No se pudieron cargar tus tareas.";
+      msg.className = "err";
+      tasks = [];
+      render();
+    }
+  }
+
+  async function updateStatus(id, newStatus){
+
+    const t = (tasks||[]).find(x => taskId(x)===Number(id));
+    if(!t) return;
+    const old = statusOf(t);
+    t.estado = newStatus;
+
+    render();
+
+    // backend
+    const payload = { Estado: newStatus, estado: newStatus };
+    try{
+      let res = await fetch(`${API_BASE}/tasks/${id}/status`, { method:"PUT", headers: authHeaders(), body: JSON.stringify(payload) });
+      if(res.status===404){
+        res = await fetch(`${API_BASE}/tasks/${id}`, { method:"PUT", headers: authHeaders(), body: JSON.stringify(payload) });
+      }
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+    }catch{
+      // rollback
+      t.estado = old;
+      render();
+      alert("No se pudo actualizar el estado.");
+    }
+  }
+
+  // ===== Comentarios
+  const modal = document.getElementById("commentsModal");
+  const cmList = document.getElementById("cmList");
+  const cmText = document.getElementById("cmText");
+  const cmMsg = document.getElementById("cmMsg");
+  let currentTaskId = null;
+
+  document.getElementById("btnCloseModal").onclick = closeModal;
+  document.getElementById("btnSendComment").onclick = sendComment;
+
+  function closeModal(){
+    modal.style.display="none";
+    cmList.innerHTML="";
+    cmText.value="";
+    cmMsg.textContent="";
+    cmMsg.className="msg";
+    currentTaskId = null;
+  }
+
+  window.openComments = async (taskIdVal)=>{
+    currentTaskId = Number(taskIdVal);
+    modal.style.display="flex";
+    cmMsg.textContent = "";
+    cmMsg.className = "msg";
+    cmText.value = "";
+
+    const t = (tasks||[]).find(x => taskId(x)===currentTaskId);
+    document.getElementById("cmTitle").textContent = (t?.titulo || t?.Titulo || "Tarea");
+    document.getElementById("cmSubtitle").textContent = "Lee y escribe comentarios.";
+
+    await loadComments();
+  };
+
+  async function loadComments(){
+    cmList.innerHTML = `<div class="muted">Cargando...</div>`;
+    const urls = [
+      `${API_BASE}/comments/task/${currentTaskId}`,
+      `${API_BASE}/tasks/${currentTaskId}/comments`
+    ];
+    for (const url of urls){
+      try{
+        const res = await fetch(url, { headers: authHeaders() });
+        const data = await safeJson(res);
+        if(!res.ok) throw new Error("fail");
+        const list = Array.isArray(data) ? data : [];
+        if(!list.length){
+          cmList.innerHTML = `<div class="muted">Aún no hay comentarios.</div>`;
+          return;
+        }
+        cmList.innerHTML = list.map(c => `
+          <div class="commentItem">
+            <div class="commentHead">
+              <span class="pill">${escapeHtml(c.autorNombre || c.usuarioNombre || "Usuario")}</span>
+              <span class="pill">${escapeHtml(fmtDate(c.createdAt || c.fecha || c.Fecha))}</span>
+            </div>
+            <div class="commentBody">${escapeHtml(c.texto || c.Texto || c.comment || c.text || "")}</div>
+          </div>
+        `).join("");
+        return;
+      }catch{ /* try next */ }
+    }
+    cmList.innerHTML = `<div class="err">No se pudieron cargar comentarios.</div>`;
+  }
+
+  async function sendComment(){
+    cmMsg.textContent = "";
+    cmMsg.className = "msg";
+
+    const texto = cmText.value.trim();
+    if(!texto){
+      cmMsg.textContent = "Escribe un comentario.";
+      cmMsg.className = "msg err";
+      return;
+    }
+
+    const payloads = [
+      { TareaId: currentTaskId, Texto: texto },
+      { tareaId: currentTaskId, texto },
+      { taskId: currentTaskId, text: texto }
+    ];
+
+    const urls = [
+      `${API_BASE}/comments`,
+      `${API_BASE}/comments/add`,
+      `${API_BASE}/tasks/${currentTaskId}/comments`
+    ];
+
+    for (const url of urls){
+      for (const payload of payloads){
+        try{
+          const res = await fetch(url, { method:"POST", headers: authHeaders(), body: JSON.stringify(payload) });
+          const data = await safeJson(res);
+          if(!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+          cmMsg.textContent = data?.message || "Comentario enviado.";
+          cmMsg.className = "msg ok";
+          cmText.value = "";
+          await loadComments();
+          return;
+        }catch{  }
+      }
+    }
+
+    cmMsg.textContent = "No se pudo enviar. (HTTP 500/endpoint)";
+    cmMsg.className = "msg err";
+  }
+
+  // Init
+  loadMyBoard();
+</script>
+</body>
+</html>

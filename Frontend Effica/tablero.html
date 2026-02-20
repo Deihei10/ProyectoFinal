@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Effica | Tu lugar de trabajo</title>
+  <style>
+    :root{
+      --bg1:#0b1220; --bg2:#0f2a4a; --card: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.14); --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.75); --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    html, body { height:100%; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text); overflow-x:hidden;
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(122, 92, 255,.35), transparent 60%),
+                  radial-gradient(900px 600px at 80% 0%, rgba(0, 210, 255,.22), transparent 55%),
+                  radial-gradient(1000px 700px at 70% 90%, rgba(255, 120, 200,.22), transparent 60%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    .bg-orb{
+      position: fixed; inset:-200px; pointer-events:none;
+      filter: blur(40px); opacity:.9;
+      animation: floaty 14s ease-in-out infinite alternate;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 210,.18), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(126, 90, 255,.22), transparent 45%),
+        radial-gradient(circle at 70% 85%, rgba(255, 140, 90,.18), transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(80, 170, 255,.16), transparent 45%);
+    }
+    @keyframes floaty{
+      0%{ transform: translate(-1%, -1%) scale(1); }
+      50%{ transform: translate(1.5%, -0.5%) scale(1.03); }
+      100%{ transform: translate(0.5%, 1.5%) scale(1.02); }
+    }
+    .wrap{ position:relative; max-width: 1200px; margin:0 auto; padding: 16px; }
+    .card{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); backdrop-filter: blur(10px); }
+    .top{
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+      padding:14px;
+    }
+    h1{ margin:0; font-size:18px; }
+    .muted{ color: var(--muted); font-size:13px; }
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      padding: 10px 12px; border-radius: 14px; border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18); color: var(--text); cursor:pointer; font-weight:800;
+    }
+    .primary{ background: linear-gradient(135deg, rgba(126,90,255,.65), rgba(0,210,255,.45));
+      border-color: rgba(255,255,255,.22); }
+    select, textarea{
+      width:100%; padding: 10px 12px; border-radius:14px; border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18); color: var(--text); outline:none;
+    }
+    .board{ display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; padding:14px; }
+    @media (max-width: 1000px){ .board{ grid-template-columns: 1fr; } }
+    .col{ padding:12px; min-height: 240px; }
+    .col h3{ margin:0 0 10px; font-size:14px; }
+    .pill{ display:inline-flex; gap:6px; padding: 4px 10px; border-radius:999px; border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18); font-size:12px; color: var(--muted); }
+    .task{
+      border:1px solid rgba(255,255,255,.14); border-radius:14px; background: rgba(0,0,0,.14);
+      padding:10px; margin-bottom:10px; cursor:pointer;
+    }
+    .taskTitle{ font-weight:900; }
+    .taskDesc{ font-size:12px; color:var(--muted); margin-top:4px; }
+    .modalBack{
+      position:fixed; inset:0; background: rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding: 16px;
+    }
+    .modal{ width:min(720px, 100%); padding:14px; }
+    .modalHead{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .topMsg{ margin-top:8px; font-size:13px; color: var(--muted); }
+    .topMsg.err{ color: rgba(255,180,180,.95); }
+    .topMsg.ok{ color: rgba(170,255,200,.95); }
+    .cmList{ margin-top:10px; max-height: 240px; overflow:auto; }
+    .cmItem{
+      border:1px solid rgba(255,255,255,.10); border-radius:12px; padding:10px; margin-bottom:10px;
+      background: rgba(0,0,0,.12);
+    }
+    .cmMeta{ font-size:12px; color: var(--muted); margin-bottom:6px; }
+  </style>
+</head>
+<body>
+  <div class="bg-orb"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>Tu lugar de trabajo</h1>
+          <div class="muted">Aquí ves todas las tareas del equipo y sus comentarios.</div>
+          <div class="muted" id="topMsg">—</div>
+        </div>
+        <div style="min-width:220px;">
+          <select id="groupSelect"></select>
+        </div>
+        <div class="btnRow">
+          <button class="btn" id="btnBack">Volver</button>
+          <button class="btn primary" id="btnReload">Actualizar</button>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="card col" id="colAsignado"><h3>Asignado <span class="pill" id="countAsignado">0</span></h3><div id="listAsignado"></div></div>
+        <div class="card col" id="colProgreso"><h3>En progreso <span class="pill" id="countProgreso">0</span></h3><div id="listProgreso"></div></div>
+        <div class="card col" id="colRevision"><h3>En revisión <span class="pill" id="countRevision">0</span></h3><div id="listRevision"></div></div>
+        <div class="card col" id="colFinalizado"><h3>Finalizado <span class="pill" id="countFinalizado">0</span></h3><div id="listFinalizado"></div></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modalBack" id="commentsModal">
+    <div class="card modal">
+      <div class="modalHead">
+        <div>
+          <div style="font-weight:900;" id="cmTitle">—</div>
+          <div class="muted" id="cmArea">—</div>
+        </div>
+        <button class="btn" id="btnCloseCm">Cerrar</button>
+      </div>
+
+      <div class="cmList" id="cmList"></div>
+
+      <div style="margin-top:10px;">
+        <div class="muted">Escribe un comentario:</div>
+        <textarea id="cmText" placeholder="Escribe aquí..."></textarea>
+        <div class="btnRow" style="margin-top:10px; justify-content:flex-end;">
+          <button class="btn primary" id="btnSendCm">Enviar</button>
+        </div>
+        <div class="topMsg" id="cmMsg"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = (localStorage.getItem("apiBase") || "http://localhost:51376/api").replace(/\/+$/, "");
+  const token = localStorage.getItem("token");
+  if (!token) window.location.href = "login.html";
+
+  function authHeaders(){
+    return { "Content-Type":"application/json", "Authorization":`Bearer ${token}` };
+  }
+  async function safeJson(res){
+    const ct = (res.headers.get("content-type")||"").toLowerCase();
+    if (ct.includes("application/json")) {
+      try { return await res.json(); } catch { return null; }
+    }
+    try { const t = await res.text(); return t ? { message:t } : null; } catch { return null; }
+  }
+  function escapeHtml(s){
+    return String(s ?? "").replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+
+
+  function groupId(g){
+    return g?.id ?? g?.grupoTrabajoId ?? g?.grupoTrabajoID ?? g?.GrupoTrabajoId ?? 0;
+  }
+
+  function normStatus(s){
+    return String(s ?? "").trim().toLowerCase();
+  }
+
+  const topMsg = document.getElementById("topMsg");
+  const groupSelect = document.getElementById("groupSelect");
+
+  const listAsignado = document.getElementById("listAsignado");
+  const listProgreso = document.getElementById("listProgreso");
+  const listRevision = document.getElementById("listRevision");
+  const listFinalizado = document.getElementById("listFinalizado");
+
+  const countAsignado = document.getElementById("countAsignado");
+  const countProgreso = document.getElementById("countProgreso");
+  const countRevision = document.getElementById("countRevision");
+  const countFinalizado = document.getElementById("countFinalizado");
+
+  const commentsModal = document.getElementById("commentsModal");
+  const cmTitle = document.getElementById("cmTitle");
+  const cmArea = document.getElementById("cmArea");
+  const cmList = document.getElementById("cmList");
+  const cmText = document.getElementById("cmText");
+  const cmMsg = document.getElementById("cmMsg");
+
+  let groupsCache = [];
+  let tasksCache = [];
+  let currentTaskId = null;
+
+  document.getElementById("btnBack").onclick = () => window.location.href = "admin-dashboard.html";
+  document.getElementById("btnReload").onclick = () => reload();
+  document.getElementById("btnCloseCm").onclick = () => closeComments();
+  document.getElementById("btnSendCm").onclick = () => sendComment();
+
+  async function loadGroups(){
+    groupSelect.innerHTML = `<option value="">Cargando…</option>`;
+    try{
+      const res = await fetch(`${API_BASE}/groups`, { headers: authHeaders() });
+      const data = await safeJson(res);
+      if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+      groupsCache = Array.isArray(data) ? data : [];
+
+      groupSelect.innerHTML =
+        `<option value="">Todos los equipos</option>` +
+        groupsCache.map(g => `<option value="${groupId(g)}">${escapeHtml(g.nombre)}</option>`).join("");
+
+      groupSelect.onchange = reload;
+    }catch(e){
+      groupSelect.innerHTML = `<option value="">No se pudieron cargar áreas</option>`;
+      topMsg.textContent = e?.message || "No se pudieron cargar áreas.";
+      topMsg.style.color = "rgba(255,180,180,.95)";
+    }
+  }
+
+  async function reload(){
+    topMsg.textContent = "Cargando tareas…";
+    topMsg.style.color = "rgba(255,255,255,.75)";
+
+    const gid = groupSelect.value ? Number(groupSelect.value) : null;
+
+    try{
+      const url = gid ? `${API_BASE}/tasks/group/${gid}` : `${API_BASE}/tasks/all`;
+      const res = await fetch(url, { headers: authHeaders() });
+      const data = await safeJson(res);
+
+      if (!res.ok){
+        topMsg.textContent = data?.message || `No se pudieron cargar tareas. (HTTP ${res.status})`;
+        topMsg.style.color = "rgba(255,180,180,.95)";
+        tasksCache = [];
+        renderBoard();
+        return;
+      }
+
+      tasksCache = Array.isArray(data) ? data : [];
+      renderBoard();
+      topMsg.textContent = "Tareas cargadas. Click en una tarjeta para ver/comentar.";
+      topMsg.style.color = "rgba(170,255,200,.95)";
+    }catch{
+      topMsg.textContent = "Error de conexión al cargar tareas.";
+      topMsg.style.color = "rgba(255,180,180,.95)";
+      tasksCache = [];
+      renderBoard();
+    }
+  }
+
+  function renderBoard(){
+
+    const asignado = tasksCache.filter(t => ["asignado","pendiente"].includes(normStatus(t.estado)));
+    const progreso = tasksCache.filter(t => normStatus(t.estado) === "en progreso");
+    const revision = tasksCache.filter(t => ["en revisión","en revision"].includes(normStatus(t.estado)));
+    const finalizado = tasksCache.filter(t => normStatus(t.estado) === "finalizado");
+
+    countAsignado.textContent = asignado.length;
+    countProgreso.textContent = progreso.length;
+    countRevision.textContent = revision.length;
+    countFinalizado.textContent = finalizado.length;
+
+    listAsignado.innerHTML = asignado.map(renderTask).join("");
+    listProgreso.innerHTML = progreso.map(renderTask).join("");
+    listRevision.innerHTML = revision.map(renderTask).join("");
+    listFinalizado.innerHTML = finalizado.map(renderTask).join("");
+
+    document.querySelectorAll(".task").forEach(el => {
+      el.addEventListener("click", () => {
+        const id = Number(el.getAttribute("data-id"));
+        const task = tasksCache.find(x => Number(x.id) === Number(id));
+        if (task) openComments(task);
+      });
+    });
+  }
+
+  function renderTask(t){
+    const gName = getGroupName(t.grupoTrabajoId);
+    return `
+      <div class="task" data-id="${t.id}">
+        <div class="taskTitle">${escapeHtml(t.titulo)}</div>
+        <div class="taskDesc">${escapeHtml(t.descripcion || "")}</div>
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="pill">${escapeHtml(gName)}</span>
+          <span class="pill">${escapeHtml(t.prioridad || "—")}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function getGroupName(id){
+    const g = groupsCache.find(x => Number(groupId(x)) === Number(id));
+    return g ? g.nombre : `Área ${id}`;
+  }
+
+  function openComments(task){
+    currentTaskId = task.id;
+    cmTitle.textContent = task.titulo;
+    cmArea.textContent = `Área: ${getGroupName(task.grupoTrabajoId)}`;
+    cmText.value = "";
+    cmMsg.textContent = "";
+    commentsModal.style.display = "flex";
+    loadComments(task.id);
+  }
+
+  function closeComments(){
+    commentsModal.style.display = "none";
+    currentTaskId = null;
+    cmList.innerHTML = "";
+  }
+
+  async function loadComments(taskId){
+    cmList.innerHTML = `<div class="muted" style="margin-top:10px;">Cargando comentarios…</div>`;
+    try{
+      const res = await fetch(`${API_BASE}/comments/task/${taskId}`, { headers: authHeaders() });
+      const data = await safeJson(res);
+      if (!res.ok){
+        cmList.innerHTML = `<div class="topMsg err">${escapeHtml(data?.message || "No se pudieron cargar comentarios.")}</div>`;
+        return;
+      }
+      const list = Array.isArray(data) ? data : [];
+      if (!list.length){
+        cmList.innerHTML = `<div class="muted" style="margin-top:10px;">Aún no hay comentarios.</div>`;
+        return;
+      }
+      cmList.innerHTML = list.map(c => `
+        <div class="cmItem">
+          <div class="cmMeta">${escapeHtml(c.autorNombre)} · ${escapeHtml(c.autorRol)} · ${new Date(c.createdAt).toLocaleString()}</div>
+          <div>${escapeHtml(c.texto)}</div>
+        </div>
+      `).join("");
+    }catch{
+      cmList.innerHTML = `<div class="topMsg err">Error de conexión al cargar comentarios.</div>`;
+    }
+  }
+
+  async function sendComment(){
+    if (!currentTaskId) return;
+
+    const texto = cmText.value.trim();
+    if (!texto){
+      cmMsg.textContent = "Escribe un comentario.";
+      cmMsg.className = "topMsg err";
+      return;
+    }
+
+    cmMsg.textContent = "Enviando…";
+    cmMsg.className = "topMsg";
+
+    try{
+      const res = await fetch(`${API_BASE}/comments/task/${currentTaskId}`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ texto })
+      });
+      const data = await safeJson(res);
+
+      if (!res.ok){
+        const detail = data?.detail ? ` — ${data.detail}` : "";
+        cmMsg.textContent = (data?.message || `No se pudo enviar. (HTTP ${res.status})`) + detail;
+        cmMsg.className = "topMsg err";
+        return;
+      }
+
+      cmText.value = "";
+      cmMsg.textContent = "Comentario enviado.";
+      cmMsg.className = "topMsg ok";
+      await loadComments(currentTaskId);
+    }catch{
+      cmMsg.textContent = "Error de conexión al enviar comentario.";
+      cmMsg.className = "topMsg err";
+    }
+  }
+
+  (async function init(){
+    await loadGroups();
+    await reload();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Effica | Inicio</title>
+
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#0f2a4a;
+      --card: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.75);
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+      --soft: rgba(255,255,255,.10);
+      --soft2: rgba(0,0,0,.14);
+    }
+
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Helvetica Neue", sans-serif;
+      color: var(--text);
+      overflow-x:hidden;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(122, 92, 255,.35), transparent 60%),
+        radial-gradient(900px 600px at 80% 0%, rgba(0, 210, 255,.22), transparent 55%),
+        radial-gradient(1000px 700px at 70% 90%, rgba(255, 120, 200,.22), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    .bg-orb{
+      position: fixed;
+      inset: -200px;
+      pointer-events:none;
+      filter: blur(40px);
+      opacity:.9;
+      transform: translate3d(0,0,0);
+      animation: floaty 14s ease-in-out infinite alternate;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 210,.18), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(126, 90, 255,.22), transparent 45%),
+        radial-gradient(circle at 70% 85%, rgba(255, 140, 90,.18), transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(80, 170, 255,.16), transparent 45%);
+    }
+    @keyframes floaty{
+      0%   { transform: translate(-1%, -1%) scale(1); }
+      50%  { transform: translate(1.5%, -0.5%) scale(1.03); }
+      100% { transform: translate(0.5%, 1.5%) scale(1.02); }
+    }
+
+    /* ===== Layout general ===== */
+    .app{
+      position: relative;
+      min-height: 100%;
+      padding: 26px 16px 44px;
+    }
+    .container{
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ===== Topbar ===== */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap:wrap;
+      margin-bottom: 16px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      user-select:none;
+    }
+    .logo{
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background:
+        linear-gradient(135deg, rgba(126,90,255,.65), rgba(0,210,255,.45));
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      position: relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 60%);
+      transform: rotate(15deg);
+    }
+    .brandTitle{
+      display:flex;
+      flex-direction:column;
+      line-height:1.1;
+    }
+    .brandTitle strong{ font-size: 15px; letter-spacing:.2px; }
+    .brandTitle span{ font-size: 12.5px; color: var(--muted); }
+
+    .navActions{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+
+    /* ===== Cards / Buttons ===== */
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.10);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight: 750;
+      letter-spacing: .2px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width: 160px;
+      user-select:none;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.14);
+      border-color: rgba(255,255,255,.22);
+    }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(126,90,255,.65), rgba(0,210,255,.45));
+      border-color: rgba(255,255,255,.22);
+    }
+
+    /* ===== Hero ===== */
+    .hero{
+      padding: 18px;
+    }
+
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .heroLeft{
+      padding: 20px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.10);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.14);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    h1{
+      margin: 14px 0 10px;
+      font-size: clamp(28px, 3.1vw, 44px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .lead{
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15.5px;
+      max-width: 62ch;
+    }
+
+    .bullets{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .bullet{
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 66px;
+    }
+    .bullet strong{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size: 13.5px;
+    }
+    .bullet span{
+      display:block;
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .ctaRow{
+      display:flex;
+      gap: 12px;
+      flex-wrap:wrap;
+      margin-top: 16px;
+    }
+
+    /* ===== Preview (mock tablero) ===== */
+    .previewWrap{
+      padding: 20px;
+      background: rgba(0,0,0,.12);
+      border-left: 1px solid rgba(255,255,255,.10);
+    }
+
+    .previewHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+      margin-bottom: 12px;
+    }
+    .previewHead strong{ font-size: 14px; }
+    .previewHead span{ font-size: 12.5px; color: var(--muted); display:block; margin-top: 4px; }
+
+    .miniToolbar{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+
+    .kanban{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .col{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      padding: 10px;
+      min-height: 220px;
+    }
+    .colTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .colTitle strong{ font-size: 12.5px; }
+    .pill{
+      display:inline-flex;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.16);
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .task{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.14);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .task strong{ display:block; font-size: 12.8px; }
+    .task span{
+      display:block;
+      margin-top: 6px;
+      font-size: 11.8px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .taskMeta{
+      display:flex;
+      gap: 6px;
+      flex-wrap:wrap;
+      margin-top: 8px;
+    }
+    .metaTag{
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+    }
+
+    /* ===== Bottom section ===== */
+    .bottom{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .infoCard{
+      padding: 16px;
+    }
+    .infoCard strong{ display:block; margin-bottom: 8px; }
+    .infoCard p{
+      margin:0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+
+    footer{
+      margin-top: 14px;
+      text-align:center;
+      color: rgba(255,255,255,.65);
+      font-size: 12.5px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 980px){
+      .heroGrid{ grid-template-columns: 1fr; }
+      .previewWrap{ border-left:none; border-top:1px solid rgba(255,255,255,.10); }
+      .kanban{ grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px){
+      .btn{ min-width: 100%; }
+      .bullets{ grid-template-columns: 1fr; }
+      .bottom{ grid-template-columns: 1fr; }
+      .kanban{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-orb"></div>
+
+  <main class="app">
+    <div class="container">
+
+
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brandTitle">
+            <strong>Effica</strong>
+            <span>Gestión de proyectos y tareas</span>
+          </div>
+        </div>
+
+        <nav class="navActions">
+          <a class="btn" href="register.html">Registrarme</a>
+          <a class="btn primary" href="login.html">Iniciar sesión</a>
+        </nav>
+      </header>
+
+     
+      <section class="card hero">
+        <div class="heroGrid">
+
+         
+          <div class="heroLeft">
+            <div class="badge">✨ Effica · Ordena tu operación en minutos</div>
+
+            <h1>Organiza equipos, áreas y tareas con trazabilidad real.</h1>
+
+            <p class="lead">
+              <strong>Effica</strong> es una plataforma ligera para gestionar el trabajo diario:
+              creas <strong>áreas</strong>, asignas <strong>usuarios</strong> y controlas <strong>tareas</strong>
+              en un tablero por estados. Ideal para equipos que necesitan claridad, seguimiento y evidencia.
+            </p>
+
+            <div class="bullets">
+              <div class="bullet">
+                <strong>✅ Flujo simple</strong>
+                <span>Registro → Login → Panel según tu rol (Admin / Colaborador).</span>
+              </div>
+              <div class="bullet">
+                <strong>👥 Trabajo por áreas</strong>
+                <span>Separa equipos y responsabilidades por grupo de trabajo.</span>
+              </div>
+              <div class="bullet">
+                <strong>📌 Control de tareas</strong>
+                <span>Prioridad, fechas y estados para un seguimiento ordenado.</span>
+              </div>
+              <div class="bullet">
+                <strong>💬 Comentarios</strong>
+                <span>Registro de novedades y avances con trazabilidad.</span>
+              </div>
+            </div>
+
+            <div class="ctaRow">
+              <a class="btn primary" href="login.html">Entrar al sistema</a>
+              <a class="btn" href="register.html">Crear cuenta</a>
+            </div>
+          </div>
+
+         
+          <aside class="previewWrap">
+            <div class="previewHead">
+              <div>
+                <strong>Vista previa del tablero</strong>
+                <span>Así se ve el trabajo internamente (borrador visual).</span>
+              </div>
+              <div class="miniToolbar">
+                <div class="chip">Área: Todos</div>
+                <div class="chip">Prioridad</div>
+                <div class="chip">Buscar</div>
+              </div>
+            </div>
+
+            <div class="kanban" aria-label="Borrador de tablero Effica">
+              <div class="col">
+                <div class="colTitle">
+                  <strong>Asignado</strong>
+                  <span class="pill">3</span>
+                </div>
+
+                <div class="task">
+                  <strong>Actualizar informe de calibración</strong>
+                  <span>Revisar formato y adjuntar evidencias.</span>
+                  <div class="taskMeta">
+                    <span class="metaTag">Media</span>
+                    <span class="metaTag">Metrología</span>
+                  </div>
+                </div>
+
+                <div class="task">
+                  <strong>Asignar responsable de auditoría</strong>
+                  <span>Definir líder y fechas de ejecución.</span>
+                  <div class="taskMeta">
+                    <span class="metaTag">Alta</span>
+                    <span class="metaTag">Calidad</span>
+                  </div>
+                </div>
+
+                <div class="task">
+                  <strong>Revisión de actividades del sprint</strong>
+                  <span>Organizar backlog y prioridades.</span>
+                  <div class="taskMeta">
+                    <span class="metaTag">Baja</span>
+                    <span class="metaTag">Desarrollo</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="colTitle">
+                  <strong>En progreso</strong>
+                  <span class="pill">2</span>
+                </div>
+
+                <div class="task">
+                  <strong>Validar tiempos de prueba</strong>
+                  <span>Consolidar estimaciones y recursos.</span>
+                  <div class="taskMeta">
+                    <span class="metaTag">Media</span>
+                    <span class="metaTag">Operaciones</span>
+                  </div>
+                </div>
+
+                <div class="task">
+                  <strong>Actualizar usuarios por área</strong>
+                  <span>Asignar colaboradores a grupos.</span>
+                  <div class="taskMeta">
+                    <span class="metaTag">Alta</span>
+                    <span class="metaTag">Admin</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="colTitle">
+                  <strong>En revisión</strong>
+                  <span class="pill">1</span>
+                </div>
+
+                <div class="task">
+                  <strong>Checklist de entrega</strong>
+                  <span>Revisar cumplimiento y comentarios.</span>
+                  <div class="taskMeta">
+                    <span class="metaTag">Media</span>
+                    <span class="metaTag">Calidad</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="colTitle">
+                  <strong>Finalizado</strong>
+                  <span class="pill">1</span>
+                </div>
+
+                <div class="task">
+                  <strong>Inventario actualizado</strong>
+                  <span>Registro y validación completados.</span>
+                  <div class="taskMeta">
+                    <span class="metaTag">Baja</span>
+                    <span class="metaTag">Operaciones</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+ 
+      <section class="bottom">
+        <div class="card infoCard">
+          <strong>¿Para quién es Effica?</strong>
+          <p>Equipos que requieren seguimiento diario: mantenimiento, laboratorio, operaciones, desarrollo o calidad.</p>
+        </div>
+        <div class="card infoCard">
+          <strong>¿Qué resuelve?</strong>
+          <p>Desorden, tareas sin dueño, falta de evidencias y poca trazabilidad. Todo queda visible por estado y área.</p>
+        </div>
+        <div class="card infoCard">
+          <strong>¿Cómo se usa?</strong>
+          <p>Admin crea áreas, usuarios y tareas. Colaborador ejecuta y actualiza estados con comentarios.</p>
+        </div>
+      </section>
+
+      <footer>
+        © <span id="year"></span> Effica · Plataforma de gestión de proyectos y tareas
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    (function(){
+      const token = localStorage.getItem("token");
+      if(!token) return;
+    })();
+  </script>
+</body>
+</html>

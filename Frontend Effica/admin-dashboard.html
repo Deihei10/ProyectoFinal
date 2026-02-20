@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Effica | Dashboard Administrador</title>
+
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#0f2a4a;
+      --card: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.75);
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    html, body { height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      overflow-x:hidden;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(122, 92, 255,.35), transparent 60%),
+        radial-gradient(900px 600px at 80% 0%, rgba(0, 210, 255,.22), transparent 55%),
+        radial-gradient(1000px 700px at 70% 90%, rgba(255, 120, 200,.22), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    .bg-orb{
+      position: fixed; inset:-200px; pointer-events:none;
+      filter: blur(40px); opacity:.9;
+      animation: floaty 14s ease-in-out infinite alternate;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 255, 210,.18), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(126, 90, 255,.22), transparent 45%),
+        radial-gradient(circle at 70% 85%, rgba(255, 140, 90,.18), transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(80, 170, 255,.16), transparent 45%);
+    }
+    @keyframes floaty{
+      0%{ transform: translate(-1%, -1%) scale(1); }
+      50%{ transform: translate(1.5%, -0.5%) scale(1.03); }
+      100%{ transform: translate(0.5%, 1.5%) scale(1.02); }
+    }
+
+    .wrap{ position:relative; max-width: 1200px; margin:0 auto; padding: 16px; }
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .top{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;
+      padding:14px;
+    }
+    h1{ margin:0; font-size:18px; }
+    .muted{ color: var(--muted); font-size:13px; }
+    .msg{ margin-top:8px; font-size:13px; color: var(--muted); }
+    .msg.ok{ color: rgba(170,255,200,.95); }
+    .msg.err{ color: rgba(255,180,180,.95); }
+
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      cursor:pointer;
+      font-weight:800;
+      user-select:none;
+    }
+    .primary{
+      background: linear-gradient(135deg, rgba(126,90,255,.65), rgba(0,210,255,.45));
+      border-color: rgba(255,255,255,.22);
+    }
+    .danger{
+      background: linear-gradient(135deg, rgba(255,90,90,.55), rgba(255,160,90,.35));
+      border-color: rgba(255,255,255,.18);
+    }
+
+    /* Tabs */
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding: 0 14px 14px;
+    }
+    .tab{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.12);
+      color: var(--text);
+      cursor:pointer;
+      font-weight:800;
+    }
+    .tab.active{
+      background: linear-gradient(135deg, rgba(126,90,255,.65), rgba(0,210,255,.45));
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .panel{
+      display:none;
+      padding: 14px;
+      border-top: 1px solid rgba(255,255,255,.10);
+    }
+    .panel.active{ display:block; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .section{
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      background: rgba(0,0,0,.10);
+    }
+    .sectionTitle{ font-weight:900; margin:0 0 8px; }
+
+    input, select, textarea{
+      width:100%;
+      padding: 10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+      box-sizing:border-box;
+    }
+    textarea{ min-height: 90px; resize: vertical; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .list{
+      margin-top:10px;
+      max-height: 420px;
+      overflow:auto;
+      padding-right: 4px;
+    }
+    .item{
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:14px;
+      background: rgba(0,0,0,.14);
+      padding:10px;
+      margin-bottom:10px;
+    }
+    .itemHead{
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start;
+    }
+    .itemTitle{ font-weight:900; }
+    .itemDesc{ font-size:12px; color: var(--muted); margin-top:4px; }
+    .itemBtns{ display:flex; gap:8px; flex-wrap:wrap; }
+
+    .pill{
+      display:inline-flex;
+      gap:6px;
+      padding: 4px 10px;
+      border-radius:999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.18);
+      font-size:12px;
+      color: var(--muted);
+      align-items:center;
+    }
+
+    /* MODALES */
+    .modalBack{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal{
+      width:min(860px, 100%);
+      padding:14px;
+    }
+    .modalHead{
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .twoCols{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px){
+      .twoCols{ grid-template-columns: 1fr; }
+    }
+    .divider{
+      margin-top:12px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      padding-top: 12px;
+    }
+
+    /* Password display box */
+    .passBox{
+      margin-top:10px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      border-radius: 16px;
+      padding: 12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .passValue{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-weight: 900;
+      letter-spacing: .4px;
+      font-size: 16px;
+      color: rgba(255,255,255,.95);
+      user-select: text;
+      overflow-wrap:anywhere;
+    }
+
+    /* Métricas */
+    .chartWrap{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.14);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .chartBox{
+      width:100%;
+      height: 300px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    canvas{ max-width: 100%; }
+  </style>
+</head>
+
+<body>
+  <div class="bg-orb"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>Dashboard Administrador</h1>
+          <div class="muted">Gestiona áreas, usuarios, tareas y métricas.</div>
+          <div class="msg" id="topMsg">—</div>
+        </div>
+        <div class="btnRow">
+          <button class="btn" id="btnOpenBoard">Tablero</button>
+          <button class="btn" id="btnChangePassword">Actualizar contraseña</button>
+          <button class="btn danger" id="btnLogout">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="tabAreas">Áreas</button>
+        <button class="tab" data-tab="tabUsers">Usuarios</button>
+        <button class="tab" data-tab="tabTasks">Tareas</button>
+        <button class="tab" data-tab="tabMetrics">Métricas</button>
+      </div>
+
+      <!-- =====================
+           ÁREAS
+           ===================== -->
+      <div class="panel active" id="tabAreas">
+        <div class="section">
+          <div class="sectionTitle">Crear área</div>
+          <div class="muted">Crea una nueva área de trabajo.</div>
+
+          <div class="row">
+            <div>
+              <div class="muted">Nombre</div>
+              <input id="groupName" placeholder="Ej: Metrología, Desarrollo...">
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn primary" id="btnCreateGroup" style="width:100%;">Crear</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="muted">Descripción</div>
+            <textarea id="groupDesc" placeholder="Describe el área (opcional)..."></textarea>
+          </div>
+
+          <div class="msg" id="groupMsg">—</div>
+
+          <div class="divider">
+            <div class="sectionTitle">Listado de áreas</div>
+            <div class="muted">Ver, modificar o eliminar definitivamente.</div>
+            <div class="list" id="groupsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================
+           USUARIOS
+           ============================ -->
+      <div class="panel" id="tabUsers">
+        <div class="section">
+          <div class="sectionTitle">Invitar usuario</div>
+          <div class="muted">
+            La contraseña se genera automáticamente. Cópiala y envíasela al usuario.
+            Al iniciar sesión se le pedirá cambiarla (MustChangePassword).
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="muted">Nombre</div>
+              <input id="userName" placeholder="Nombre completo">
+            </div>
+            <div>
+              <div class="muted">Email</div>
+              <input id="userEmail" placeholder="correo@dominio.com">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="muted">Rol</div>
+              <select id="userRole">
+                <option value="Colaborador">Colaborador</option>
+                <option value="Administrador">Administrador</option>
+              </select>
+            </div>
+            <div>
+              <div class="muted" id="userGroupLabel">Área (obligatoria para Colaborador)</div>
+              <select id="userGroup"></select>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <button class="btn primary" id="btnCreateUser" style="width:100%;">Invitar y generar contraseña</button>
+          </div>
+
+          <div class="msg" id="userMsg">—</div>
+
+          <div class="divider">
+            <div class="sectionTitle">Listado de usuarios</div>
+            <div class="muted">Modificar o eliminar (hard delete).</div>
+            <div class="list" id="usersList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================
+           TAREAS
+           ============================ -->
+      <div class="panel" id="tabTasks">
+        <div class="section">
+          <div class="sectionTitle">Crear tarea</div>
+          <div class="muted">Crea tareas, asigna fechas y asígnalas al colaborador del área.</div>
+
+          <div class="row">
+            <div>
+              <div class="muted">Área</div>
+              <select id="taskGroup"></select>
+            </div>
+            <div>
+              <div class="muted">Asignar a</div>
+              <select id="taskAssignee"></select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="muted">Título</div>
+              <input id="taskTitle" placeholder="Ej: Calibrar instrumento...">
+            </div>
+            <div>
+              <div class="muted">Prioridad</div>
+              <select id="taskPriority">
+                <option value="Baja">Baja</option>
+                <option value="Media" selected>Media</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="muted">Fecha inicio (opcional)</div>
+              <input id="taskStart" type="date">
+            </div>
+            <div>
+              <div class="muted">Fecha límite (recomendada)</div>
+              <input id="taskDue" type="date">
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="muted">Descripción</div>
+            <textarea id="taskDesc" placeholder="Describe la tarea..."></textarea>
+          </div>
+
+          <div style="margin-top:10px;">
+            <button class="btn primary" id="btnCreateTask" style="width:100%;">Crear tarea</button>
+          </div>
+
+          <div class="msg" id="taskMsg">—</div>
+
+          <div class="divider">
+            <div class="sectionTitle">Filtros</div>
+
+            <div class="row">
+              <div>
+                <div class="muted">Buscar</div>
+                <input id="fText" placeholder="Título o descripción...">
+              </div>
+              <div>
+                <div class="muted">Área</div>
+                <select id="fGroup"></select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <div class="muted">Estado</div>
+                <select id="fStatus">
+                  <option value="">Todos</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Asignado">Asignado</option>
+                  <option value="En proceso">En proceso</option>
+                  <option value="Novedad">Novedad</option>
+                  <option value="Finalizado">Finalizado</option>
+                  <option value="Cerrado">Cerrado</option>
+                </select>
+              </div>
+              <div>
+                <div class="muted">Prioridad</div>
+                <select id="fPriority">
+                  <option value="">Todas</option>
+                  <option value="Baja">Baja</option>
+                  <option value="Media">Media</option>
+                  <option value="Alta">Alta</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn" id="btnClearFilters" style="width:100%;">Limpiar filtros</button>
+              <button class="btn" id="btnReloadTasks" style="width:100%;">Actualizar lista</button>
+            </div>
+          </div>
+
+          <div class="divider">
+            <div class="sectionTitle">Listado de tareas</div>
+            <div class="muted">Clic para editar.</div>
+            <div class="list" id="tasksList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================
+           MÉTRICAS
+           ============================ -->
+      <div class="panel" id="tabMetrics">
+        <div class="section">
+          <div class="sectionTitle">Métricas de cumplimiento</div>
+          <div class="muted">
+            Compara tareas <b>cerradas</b> a tiempo vs atrasadas según <b>FechaFinalización</b> y <b>FechaLímite</b>.
+            (usa el endpoint del backend: <code>/api/metrics/completion</code>)
+          </div>
+
+          <div class="divider">
+            <div class="sectionTitle">Filtros</div>
+
+            <div class="row">
+              <div>
+                <div class="muted">Trabajador (Colaborador)</div>
+                <select id="mUser"></select>
+              </div>
+              <div>
+                <div class="muted">Año</div>
+                <select id="mYear"></select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <div class="muted">Mes</div>
+                <select id="mMonth">
+                  <option value="">Todos</option>
+                  <option value="1">Enero</option>
+                  <option value="2">Febrero</option>
+                  <option value="3">Marzo</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Mayo</option>
+                  <option value="6">Junio</option>
+                  <option value="7">Julio</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Septiembre</option>
+                  <option value="10">Octubre</option>
+                  <option value="11">Noviembre</option>
+                  <option value="12">Diciembre</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button class="btn primary" id="btnLoadMetrics" style="width:100%;">Actualizar métricas</button>
+              </div>
+            </div>
+
+            <div class="msg" id="metricsMsg">—</div>
+
+            <div class="chartWrap">
+              <div class="sectionTitle">A tiempo vs Atrasado</div>
+              <div class="muted" id="metricsSub">—</div>
+              <div class="chartBox">
+                <canvas id="metricsChart" width="860" height="300"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         MODAL ÁREA (VER / EDITAR)
+         ========================= -->
+    <div class="modalBack" id="areaModalBack">
+      <div class="card modal">
+        <div class="modalHead">
+          <div>
+            <div class="sectionTitle" id="areaModalTitle">Área</div>
+            <div class="muted" id="areaModalSub">—</div>
+          </div>
+          <div class="btnRow">
+            <button class="btn" id="btnCloseAreaModal">Cerrar</button>
+          </div>
+        </div>
+
+        <div class="panel active" style="display:block; border-top: 1px solid rgba(255,255,255,.10);">
+          <div class="twoCols">
+            <div>
+              <div class="muted">Nombre</div>
+              <input id="areaModalName">
+            </div>
+            <div>
+              <div class="muted">ID</div>
+              <input id="areaModalId" disabled>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="muted">Descripción</div>
+            <textarea id="areaModalDesc"></textarea>
+          </div>
+
+          <div class="btnRow" style="margin-top:12px;" id="areaModalButtons">
+            <button class="btn primary" id="btnSaveArea">Guardar cambios</button>
+            <button class="btn danger" id="btnDeleteAreaFromModal">Eliminar área</button>
+          </div>
+
+          <div class="msg" id="areaModalMsg">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         MODAL CONTRASEÑA TEMPORAL (INVITAR USUARIO)
+         ========================= -->
+    <div class="modalBack" id="inviteModalBack">
+      <div class="card modal">
+        <div class="modalHead">
+          <div>
+            <div class="sectionTitle" id="inviteModalTitle">Contraseña temporal</div>
+            <div class="muted" id="inviteModalSub">Cópiala y envíala al usuario.</div>
+          </div>
+          <div class="btnRow">
+            <button class="btn" id="btnCloseInviteModal">Cerrar</button>
+          </div>
+        </div>
+
+        <div class="panel active" style="display:block; border-top: 1px solid rgba(255,255,255,.10);">
+          <div class="twoCols">
+            <div>
+              <div class="muted">Usuario</div>
+              <input id="inviteUserName" disabled>
+            </div>
+            <div>
+              <div class="muted">Correo</div>
+              <input id="inviteUserEmail" disabled>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="muted">Contraseña temporal</div>
+            <div class="passBox">
+              <div class="passValue" id="inviteTempPassword">—</div>
+              <div class="btnRow">
+                <button class="btn" id="btnCopyTempPass">Copiar</button>
+                <button class="btn primary" id="btnOkInviteModal">Listo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg" id="inviteModalMsg">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         MODAL EDITAR USUARIO
+         ========================= -->
+    <div class="modalBack" id="userModalBack">
+      <div class="card modal">
+        <div class="modalHead">
+          <div>
+            <div class="sectionTitle" id="userModalTitle">Modificar usuario</div>
+            <div class="muted" id="userModalSub">—</div>
+          </div>
+          <div class="btnRow">
+            <button class="btn" id="btnCloseUserModal">Cerrar</button>
+          </div>
+        </div>
+
+        <div class="panel active" style="display:block; border-top: 1px solid rgba(255,255,255,.10);">
+          <div class="twoCols">
+            <div>
+              <div class="muted">Nombre</div>
+              <input id="uName">
+            </div>
+            <div>
+              <div class="muted">Email</div>
+              <input id="uEmail">
+            </div>
+          </div>
+
+          <div class="twoCols">
+            <div>
+              <div class="muted">Rol</div>
+              <select id="uRole">
+                <option value="Colaborador">Colaborador</option>
+                <option value="Administrador">Administrador</option>
+              </select>
+            </div>
+            <div>
+              <div class="muted" id="uGroupLabel">Área (obligatoria para Colaborador)</div>
+              <select id="uGroup"></select>
+            </div>
+          </div>
+
+          <div class="twoCols">
+            <div>
+              <div class="muted">Estado</div>
+              <select id="uActive">
+                <option value="true">Activo</option>
+                <option value="false">Inactivo</option>
+              </select>
+            </div>
+            <div>
+              <div class="muted">Forzar cambio contraseña</div>
+              <select id="uForceMust">
+                <option value="false">No</option>
+                <option value="true">Sí</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btnRow" style="margin-top:12px;">
+            <button class="btn primary" id="btnSaveUser">Guardar cambios</button>
+            <button class="btn danger" id="btnDeleteUserFromModal">Eliminar usuario</button>
+          </div>
+
+          <div class="msg" id="userModalMsg">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         MODAL TAREA
+         ========================= -->
+    <div class="modalBack" id="taskModalBack">
+      <div class="card modal">
+        <div class="modalHead">
+          <div>
+            <div class="sectionTitle" id="taskModalTitle">Editar tarea</div>
+            <div class="muted" id="taskModalSub">—</div>
+          </div>
+          <div class="btnRow">
+            <button class="btn" id="btnCloseTaskModal">Cerrar</button>
+          </div>
+        </div>
+
+        <div class="panel active" style="display:block; border-top: 1px solid rgba(255,255,255,.10);">
+          <div class="twoCols">
+            <div>
+              <div class="muted">Área</div>
+              <select id="mGroup"></select>
+            </div>
+            <div>
+              <div class="muted">Asignar a</div>
+              <select id="mAssignee"></select>
+            </div>
+          </div>
+
+          <div class="twoCols">
+            <div>
+              <div class="muted">Título</div>
+              <input id="mTitle">
+            </div>
+            <div>
+              <div class="muted">Prioridad</div>
+              <select id="mPriority">
+                <option value="Baja">Baja</option>
+                <option value="Media">Media</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="twoCols">
+            <div>
+              <div class="muted">Fecha inicio</div>
+              <input id="mStart" type="date">
+            </div>
+            <div>
+              <div class="muted">Fecha límite</div>
+              <input id="mDue" type="date">
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="muted">Descripción</div>
+            <textarea id="mDesc"></textarea>
+          </div>
+
+          <div class="btnRow" style="margin-top:12px;">
+            <button class="btn primary" id="btnSaveTask">Guardar</button>
+            <button class="btn danger" id="btnDeleteTask">Eliminar</button>
+            <button class="btn" id="btnApproveTask">Aprobar y cerrar</button>
+          </div>
+
+          <div class="msg" id="taskModalMsg">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+  const API_BASE = localStorage.getItem("apiBase") || "http://localhost:51376/api";
+
+  // =========================
+  // ELEMENTS
+  // =========================
+  const topMsg = document.getElementById("topMsg");
+  const tabs = document.querySelectorAll(".tab");
+  const panels = document.querySelectorAll(".panel");
+  const btnLogout = document.getElementById("btnLogout");
+  const btnOpenBoard = document.getElementById("btnOpenBoard");
+  const btnChangePassword = document.getElementById("btnChangePassword");
+
+  // Areas
+  const groupName = document.getElementById("groupName");
+  const groupDesc = document.getElementById("groupDesc");
+  const btnCreateGroup = document.getElementById("btnCreateGroup");
+  const groupMsg = document.getElementById("groupMsg");
+  const groupsList = document.getElementById("groupsList");
+
+  // Users
+  const userName = document.getElementById("userName");
+  const userEmail = document.getElementById("userEmail");
+  const userRole = document.getElementById("userRole");
+  const userGroup = document.getElementById("userGroup");
+  const userGroupLabel = document.getElementById("userGroupLabel");
+  const btnCreateUser = document.getElementById("btnCreateUser");
+  const userMsg = document.getElementById("userMsg");
+  const usersList = document.getElementById("usersList");
+
+  // User modal
+  const userModalBack = document.getElementById("userModalBack");
+  const btnCloseUserModal = document.getElementById("btnCloseUserModal");
+  const userModalTitle = document.getElementById("userModalTitle");
+  const userModalSub = document.getElementById("userModalSub");
+  const userModalMsg = document.getElementById("userModalMsg");
+  const uName = document.getElementById("uName");
+  const uEmail = document.getElementById("uEmail");
+  const uRole = document.getElementById("uRole");
+  const uGroup = document.getElementById("uGroup");
+  const uGroupLabel = document.getElementById("uGroupLabel");
+  const uActive = document.getElementById("uActive");
+  const uForceMust = document.getElementById("uForceMust");
+  const btnSaveUser = document.getElementById("btnSaveUser");
+  const btnDeleteUserFromModal = document.getElementById("btnDeleteUserFromModal");
+
+  // Invite modal
+  const inviteModalBack = document.getElementById("inviteModalBack");
+  const btnCloseInviteModal = document.getElementById("btnCloseInviteModal");
+  const btnOkInviteModal = document.getElementById("btnOkInviteModal");
+  const inviteUserName = document.getElementById("inviteUserName");
+  const inviteUserEmail = document.getElementById("inviteUserEmail");
+  const inviteTempPassword = document.getElementById("inviteTempPassword");
+  const btnCopyTempPass = document.getElementById("btnCopyTempPass");
+  const inviteModalMsg = document.getElementById("inviteModalMsg");
+
+  // Tasks
+  const taskGroup = document.getElementById("taskGroup");
+  const taskAssignee = document.getElementById("taskAssignee");
+  const taskTitle = document.getElementById("taskTitle");
+  const taskPriority = document.getElementById("taskPriority");
+  const taskStart = document.getElementById("taskStart");
+  const taskDue = document.getElementById("taskDue");
+  const taskDesc = document.getElementById("taskDesc");
+  const btnCreateTask = document.getElementById("btnCreateTask");
+  const taskMsg = document.getElementById("taskMsg");
+  const tasksList = document.getElementById("tasksList");
+
+  // Filters
+  const fText = document.getElementById("fText");
+  const fGroup = document.getElementById("fGroup");
+  const fStatus = document.getElementById("fStatus");
+  const fPriority = document.getElementById("fPriority");
+  const btnClearFilters = document.getElementById("btnClearFilters");
+  const btnReloadTasks = document.getElementById("btnReloadTasks");
+
+  // Metrics
+  const metricsMsg = document.getElementById("metricsMsg");
+  const metricsSub = document.getElementById("metricsSub");
+  const mUser = document.getElementById("mUser");
+  const mYear = document.getElementById("mYear");
+  const mMonth = document.getElementById("mMonth");
+  const btnLoadMetrics = document.getElementById("btnLoadMetrics");
+  const metricsChart = document.getElementById("metricsChart");
+
+  // Area Modal
+  const areaModalBack = document.getElementById("areaModalBack");
+  const btnCloseAreaModal = document.getElementById("btnCloseAreaModal");
+  const areaModalTitle = document.getElementById("areaModalTitle");
+  const areaModalSub = document.getElementById("areaModalSub");
+  const areaModalMsg = document.getElementById("areaModalMsg");
+  const areaModalName = document.getElementById("areaModalName");
+  const areaModalId = document.getElementById("areaModalId");
+  const areaModalDesc = document.getElementById("areaModalDesc");
+  const areaModalButtons = document.getElementById("areaModalButtons");
+  const btnSaveArea = document.getElementById("btnSaveArea");
+  const btnDeleteAreaFromModal = document.getElementById("btnDeleteAreaFromModal");
+
+  // Task Modal
+  const taskModalBack = document.getElementById("taskModalBack");
+  const btnCloseTaskModal = document.getElementById("btnCloseTaskModal");
+  const taskModalTitle = document.getElementById("taskModalTitle");
+  const taskModalSub = document.getElementById("taskModalSub");
+  const taskModalMsg = document.getElementById("taskModalMsg");
+  const mGroup = document.getElementById("mGroup");
+  const mAssignee = document.getElementById("mAssignee");
+  const mTitle = document.getElementById("mTitle");
+  const mPriority = document.getElementById("mPriority");
+  const mStart = document.getElementById("mStart");
+  const mDue = document.getElementById("mDue");
+  const mDesc = document.getElementById("mDesc");
+  const btnSaveTask = document.getElementById("btnSaveTask");
+  const btnDeleteTask = document.getElementById("btnDeleteTask");
+  const btnApproveTask = document.getElementById("btnApproveTask");
+
+  // =========================
+  // STATE
+  // =========================
+  let groupsCache = [];
+  let usersCache = [];
+  let tasksCache = [];
+  let assigneesCache = [];
+  let selectedTask = null;
+  let selectedArea = null;
+  let selectedUser = null;
+
+  // =========================
+  // HELPERS
+  // =========================
+  function token(){ return localStorage.getItem("token") || ""; }
+  function authHeaders(){
+    return { "Content-Type":"application/json", "Authorization":"Bearer " + token() };
+  }
+  function setMsg(el, text, kind){
+    if(!el) return;
+    el.classList.remove("ok","err");
+    el.textContent = text || "—";
+    if(kind) el.classList.add(kind);
+  }
+  function escapeHtml(s){
+    return (s ?? "").toString()
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+  async function safeJson(res){ try{ return await res.json(); }catch{ return null; } }
+  async function fetchFirstOk(paths, init){
+    let lastErr = null;
+    for(const p of paths){
+      try{
+        const res = await fetch(API_BASE + p, init);
+        if(res.status !== 404) return { res, path: p };
+        lastErr = new Error("404");
+      }catch(e){ lastErr = e; }
+    }
+    throw lastErr || new Error("No se pudo conectar.");
+  }
+
+  function groupId(g){ return g?.id ?? g?.grupoTrabajoId ?? g?.Id ?? 0; }
+  function getGroupById(id){ return groupsCache.find(g => Number(groupId(g)) === Number(id)) || null; }
+  function getGroupName(id){
+    const g = getGroupById(id);
+    return g ? g.nombre : `Área ${id}`;
+  }
+
+  function toISODateValue(d){
+    if(!d) return "";
+    const dt = new Date(d);
+    if(isNaN(dt.getTime())) return "";
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth()+1).padStart(2,"0");
+    const day = String(dt.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+  function niceDate(d){
+    const v = toISODateValue(d);
+    if(!v) return "—";
+    const [y,m,day] = v.split("-");
+    return `${day}/${m}/${y}`;
+  }
+  function parseDateInput(val){
+    const v = (val || "").trim();
+    if(!v) return null;
+    return v;
+  }
+  function nowDateOnly(){
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function isOverdue(task){
+    const due = task?.fechaLimite || task?.FechaLimite || null;
+    if(!due) return false;
+    const dueD = new Date(due);
+    if(isNaN(dueD.getTime())) return false;
+    const today = nowDateOnly();
+    const dueOnly = new Date(dueD.getFullYear(), dueD.getMonth(), dueD.getDate());
+    const estado = String(task.estado || task.Estado || "");
+    if(estado === "Cerrado") return false;
+    return dueOnly < today && estado !== "Finalizado";
+  }
+  function closedLate(task){
+    const due = task?.fechaLimite || null;
+    const fin = task?.fechaFinalizacion || null;
+    if(!fin) return null;
+    if(!due) return false;
+    const d1 = new Date(due); const d2 = new Date(fin);
+    if(isNaN(d1.getTime()) || isNaN(d2.getTime())) return null;
+    const dueOnly = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+    const finOnly = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+    return finOnly > dueOnly;
+  }
+
+  // =========================
+  // TABS
+  // =========================
+  tabs.forEach(t => {
+    t.addEventListener("click", () => {
+      tabs.forEach(x => x.classList.remove("active"));
+      panels.forEach(p => p.classList.remove("active"));
+      t.classList.add("active");
+      document.getElementById(t.dataset.tab).classList.add("active");
+
+      if(t.dataset.tab === "tabMetrics"){
+        loadMetrics().catch(()=>{});
+      }
+    });
+  });
+
+  // =========================
+  // NAV
+  // =========================
+  btnLogout.onclick = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    window.location.href = "login.html";
+  };
+  btnOpenBoard.onclick = () => window.location.href = "tablero.html";
+  btnChangePassword.onclick = () => window.location.href = "change-password.html";
+
+  // =========================
+  // LOADERS
+  // =========================
+  async function loadAll(){
+    setMsg(topMsg, "Cargando datos…");
+    await loadGroups();
+    await loadUsers();
+    await loadAssignees();
+    await loadTasks();
+    fillGroupsSelects();
+    fillMetricsFilters();
+    updateRoleUiInvite();
+    setMsg(topMsg, "Listo.", "ok");
+  }
+
+  async function loadGroups(){
+    setMsg(groupMsg, "Cargando áreas…");
+    try{
+      const { res } = await fetchFirstOk(["/groups","/Groups","/grupos","/Grupos"], { headers: authHeaders() });
+      const data = await safeJson(res);
+      groupsCache = Array.isArray(data) ? data : [];
+      renderGroups();
+      setMsg(groupMsg, "Áreas cargadas.", "ok");
+    }catch(e){
+      groupsCache = [];
+      renderGroups();
+      setMsg(groupMsg, e?.message || "Error al cargar áreas", "err");
+    }
+  }
+
+  async function loadUsers(){
+    setMsg(userMsg, "Cargando usuarios…");
+    try{
+      const { res } = await fetchFirstOk(["/users","/Users","/usuarios","/Usuarios"], { headers: authHeaders() });
+      const data = await safeJson(res);
+      usersCache = Array.isArray(data) ? data : [];
+      renderUsers();
+      setMsg(userMsg, "Usuarios cargados.", "ok");
+    }catch(e){
+      usersCache = [];
+      renderUsers();
+      setMsg(userMsg, e?.message || "Error al cargar usuarios", "err");
+    }
+  }
+
+  async function loadAssignees(){
+    try{
+      const { res } = await fetchFirstOk(["/users/assignees","/Users/assignees"], { headers: authHeaders() });
+      const data = await safeJson(res);
+      assigneesCache = Array.isArray(data) ? data : [];
+    }catch{
+      assigneesCache = [];
+    }
+  }
+
+  async function loadTasks(){
+    setMsg(taskMsg, "Cargando tareas…");
+    try{
+      const { res } = await fetchFirstOk(["/tasks/all","/Tasks/all","/tareas/all","/Tareas/all"], { headers: authHeaders() });
+      const data = await safeJson(res);
+      tasksCache = Array.isArray(data) ? data : [];
+      renderTasksFiltered();
+      setMsg(taskMsg, "Tareas cargadas.", "ok");
+    }catch(e){
+      tasksCache = [];
+      renderTasksFiltered();
+      setMsg(taskMsg, e?.message || "Error al cargar tareas", "err");
+    }
+  }
+
+  // =========================
+  // RENDER
+  // =========================
+  function renderGroups(){
+    if(!groupsCache.length){
+      groupsList.innerHTML = `<div class="muted">No hay áreas registradas.</div>`;
+      return;
+    }
+
+    groupsList.innerHTML = groupsCache.map(g => {
+      const id = groupId(g);
+      const active = g.isActive ?? g.IsActive ?? true;
+      const desc = (g.descripcion ?? "").trim();
+      return `
+        <div class="item">
+          <div class="itemHead">
+            <div>
+              <div class="itemTitle">${escapeHtml(g.nombre)}</div>
+              <div class="itemDesc">
+                ID: ${id} · Estado: ${active ? "Activo" : "Inactivo"} ·
+                ${desc ? escapeHtml(desc.slice(0, 60)) + (desc.length > 60 ? "…" : "") : "Sin descripción"}
+              </div>
+            </div>
+            <div class="itemBtns">
+              <button class="btn" onclick="viewArea(${id})">Ver</button>
+              <button class="btn" onclick="editArea(${id})">Modificar</button>
+              <button class="btn danger" onclick="deleteGroup(${id})">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderUsers(){
+    if(!usersCache.length){
+      usersList.innerHTML = `<div class="muted">No hay usuarios registrados.</div>`;
+      return;
+    }
+
+    usersList.innerHTML = usersCache.map(u => {
+      const rol = u.rol || u.role || "—";
+      const email = u.email || u.correo || "—";
+      const active = (u.isActive ?? u.IsActive ?? true) ? "Activo" : "Inactivo";
+      const must = (u.mustChangePassword ?? u.MustChangePassword ?? false) ? "Debe cambiar contraseña" : "Normal";
+      const gid = u.grupoTrabajoId ?? u.groupId ?? u.grupoId ?? null;
+      const gname = u.grupoTrabajoNombre || (gid ? getGroupName(gid) : "—");
+
+      return `
+        <div class="item">
+          <div class="itemHead">
+            <div>
+              <div class="itemTitle">${escapeHtml(u.nombre || u.name || "Usuario")}</div>
+              <div class="itemDesc">${escapeHtml(email)} · Rol: ${escapeHtml(rol)} · Área: ${escapeHtml(gname)} · Estado: ${active} · ${must}</div>
+            </div>
+            <div class="itemBtns">
+              <button class="btn" onclick="editUser(${u.id})">Modificar</button>
+              <button class="btn danger" onclick="deleteUser(${u.id})">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderTasksFiltered(){
+    const filtered = applyTaskFilters(tasksCache);
+    if(!filtered.length){
+      tasksList.innerHTML = `<div class="muted">No hay tareas con esos filtros.</div>`;
+      return;
+    }
+
+    tasksList.innerHTML = filtered.map(t => {
+      const gName = getGroupName(t.grupoTrabajoId);
+      const overdue = isOverdue(t);
+      const closed = String(t.estado || "") === "Cerrado";
+      const fin = t.fechaFinalizacion ? niceDate(t.fechaFinalizacion) : "—";
+      const ini = t.fechaInicio ? niceDate(t.fechaInicio) : "—";
+      const due = t.fechaLimite ? niceDate(t.fechaLimite) : "—";
+
+      let badge = "";
+      if(closed){
+        const late = closedLate(t);
+        badge = (late === true) ? `<span class="pill">Cerrada: Atrasada</span>` : `<span class="pill">Cerrada: A tiempo</span>`;
+      }else if(overdue){
+        badge = `<span class="pill">Atrasada</span>`;
+      }
+
+      return `
+        <div class="item" style="cursor:pointer;" onclick="openTask(${t.id})">
+          <div class="itemHead">
+            <div>
+              <div class="itemTitle">${escapeHtml(t.titulo)}</div>
+              <div class="itemDesc">${escapeHtml(t.descripcion || "")}</div>
+              <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="pill">Área: ${escapeHtml(gName)}</span>
+                <span class="pill">Estado: ${escapeHtml(t.estado)}</span>
+                <span class="pill">Prioridad: ${escapeHtml(t.prioridad || "—")}</span>
+                <span class="pill">Inicio: ${escapeHtml(ini)}</span>
+                <span class="pill">Límite: ${escapeHtml(due)}</span>
+                ${closed ? `<span class="pill">Finalizó: ${escapeHtml(fin)}</span>` : ""}
+                ${badge}
+              </div>
+            </div>
+            <div class="itemBtns">
+              <button class="btn" onclick="event.stopPropagation(); openTask(${t.id});">Editar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function fillGroupsSelects(){
+    const groupOptions = `<option value="">Seleccione…</option>` + groupsCache.map(g => `<option value="${groupId(g)}">${escapeHtml(g.nombre)}</option>`).join("");
+
+    userGroup.innerHTML =
+      `<option value="">(Sin área)</option>` +
+      groupsCache.map(g => `<option value="${groupId(g)}">${escapeHtml(g.nombre)}</option>`).join("");
+
+    uGroup.innerHTML = userGroup.innerHTML;
+
+    taskGroup.innerHTML = groupOptions;
+    mGroup.innerHTML = groupOptions;
+
+    fGroup.innerHTML = `<option value="">Todas</option>` + groupsCache.map(g => `<option value="${groupId(g)}">${escapeHtml(g.nombre)}</option>`).join("");
+
+    fillAssigneesByGroup();
+    fillModalAssigneesByGroup();
+  }
+
+  function updateRoleUiInvite(){
+    const rol = userRole.value;
+    if(rol === "Administrador"){
+      userGroupLabel.textContent = "Área (opcional para Administrador)";
+    }else{
+      userGroupLabel.textContent = "Área (obligatoria para Colaborador)";
+    }
+  }
+  function updateRoleUiModal(){
+    const rol = uRole.value;
+    if(rol === "Administrador"){
+      uGroupLabel.textContent = "Área (opcional para Administrador)";
+    }else{
+      uGroupLabel.textContent = "Área (obligatoria para Colaborador)";
+    }
+  }
+
+  async function createGroup(){
+    const nombre = groupName.value.trim();
+    const descripcion = groupDesc.value.trim();
+
+    if(!nombre){
+      setMsg(groupMsg, "Escribe un nombre de área.", "err");
+      return;
+    }
+
+    setMsg(groupMsg, "Creando…");
+    try{
+      const { res } = await fetchFirstOk(["/groups","/Groups","/grupos","/Grupos"], {
+        method:"POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ nombre, descripcion })
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo crear");
+
+      groupName.value = "";
+      groupDesc.value = "";
+      setMsg(groupMsg, "Área creada.", "ok");
+      await loadGroups();
+      fillGroupsSelects();
+    }catch(e){
+      setMsg(groupMsg, e?.message || "No se pudo crear el área.", "err");
+    }
+  }
+
+  window.viewArea = function(id){
+    const g = getGroupById(id);
+    if(!g) return;
+
+    selectedArea = g;
+    areaModalTitle.textContent = "Ver área";
+    areaModalSub.textContent = "Nombre y descripción";
+
+    areaModalId.value = groupId(g);
+    areaModalName.value = g.nombre || "";
+    areaModalDesc.value = g.descripcion || "";
+
+    areaModalName.disabled = true;
+    areaModalDesc.disabled = true;
+    areaModalButtons.style.display = "none";
+
+    setMsg(areaModalMsg, "—");
+    areaModalBack.style.display = "flex";
+  }
+
+  window.editArea = function(id){
+    const g = getGroupById(id);
+    if(!g) return;
+
+    selectedArea = g;
+    areaModalTitle.textContent = "Modificar área";
+    areaModalSub.textContent = "Edita nombre y descripción";
+
+    areaModalId.value = groupId(g);
+    areaModalName.value = g.nombre || "";
+    areaModalDesc.value = g.descripcion || "";
+
+    areaModalName.disabled = false;
+    areaModalDesc.disabled = false;
+    areaModalButtons.style.display = "flex";
+
+    setMsg(areaModalMsg, "—");
+    areaModalBack.style.display = "flex";
+  }
+
+  function closeAreaModal(){
+    areaModalBack.style.display = "none";
+    selectedArea = null;
+  }
+  btnCloseAreaModal.onclick = closeAreaModal;
+  areaModalBack.addEventListener("click", (e)=>{ if(e.target === areaModalBack) closeAreaModal(); });
+
+  btnSaveArea.onclick = async function(){
+    if(!selectedArea) return;
+
+    const id = groupId(selectedArea);
+    const nombre = areaModalName.value.trim();
+    const descripcion = areaModalDesc.value.trim();
+
+    if(!nombre){
+      setMsg(areaModalMsg, "El nombre no puede estar vacío.", "err");
+      return;
+    }
+
+    setMsg(areaModalMsg, "Guardando cambios…");
+    try{
+      const { res } = await fetchFirstOk([`/groups/${id}`,`/Groups/${id}`,`/grupos/${id}`,`/Grupos/${id}`], {
+        method:"PUT",
+        headers: authHeaders(),
+        body: JSON.stringify({ nombre, descripcion })
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo actualizar");
+
+      setMsg(areaModalMsg, "Área actualizada.", "ok");
+      await loadGroups();
+      fillGroupsSelects();
+      closeAreaModal();
+    }catch(e){
+      setMsg(areaModalMsg, e?.message || "No se pudo actualizar el área.", "err");
+    }
+  };
+
+  btnDeleteAreaFromModal.onclick = async function(){
+    if(!selectedArea) return;
+    const id = groupId(selectedArea);
+    await deleteGroup(id);
+    closeAreaModal();
+  }
+
+  window.deleteGroup = async function(id){
+    if(!confirm("⚠️ Esto elimina el área DEFINITIVAMENTE junto con sus tareas. ¿Deseas continuar?")) return;
+
+    setMsg(groupMsg, "Eliminando…");
+    try{
+      const { res } = await fetchFirstOk([`/groups/${id}`,`/Groups/${id}`,`/grupos/${id}`,`/Grupos/${id}`], {
+        method:"DELETE",
+        headers: authHeaders()
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo eliminar");
+
+      setMsg(groupMsg, "Área eliminada definitivamente.", "ok");
+      await loadGroups();
+      fillGroupsSelects();
+      await loadTasks();
+    }catch(e){
+      setMsg(groupMsg, e?.message || "No se pudo eliminar el área.", "err");
+    }
+  }
+
+  function openInviteModal({ nombre, email, tempPassword }){
+    inviteUserName.value = nombre || "";
+    inviteUserEmail.value = email || "";
+    inviteTempPassword.textContent = tempPassword || "—";
+    setMsg(inviteModalMsg, tempPassword ? "Listo. Copia la contraseña y envíala al usuario." : "El backend no devolvió la contraseña temporal.", tempPassword ? "ok" : "err");
+    inviteModalBack.style.display = "flex";
+  }
+  function closeInviteModal(){
+    inviteModalBack.style.display = "none";
+    setMsg(inviteModalMsg, "—");
+  }
+  btnCloseInviteModal.onclick = closeInviteModal;
+  btnOkInviteModal.onclick = closeInviteModal;
+  inviteModalBack.addEventListener("click", (e)=>{ if(e.target === inviteModalBack) closeInviteModal(); });
+
+  btnCopyTempPass.onclick = async function(){
+    const value = (inviteTempPassword.textContent || "").trim();
+    if(!value || value === "—"){
+      setMsg(inviteModalMsg, "No hay contraseña para copiar.", "err");
+      return;
+    }
+    try{
+      await navigator.clipboard.writeText(value);
+      setMsg(inviteModalMsg, "Contraseña copiada ✅", "ok");
+    }catch{
+      try{
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setMsg(inviteModalMsg, "Contraseña copiada ✅", "ok");
+      }catch{
+        setMsg(inviteModalMsg, "No se pudo copiar automáticamente. Selecciona y copia manualmente.", "err");
+      }
+    }
+  }
+
+  async function createUser(){
+    const nombre = userName.value.trim();
+    const email = userEmail.value.trim();
+    const rol = userRole.value;
+    const gid = userGroup.value ? Number(userGroup.value) : 0;
+
+    if(!nombre || !email){
+      setMsg(userMsg, "Completa nombre y email.", "err");
+      return;
+    }
+
+    if(rol === "Colaborador" && (!gid || gid <= 0)){
+      setMsg(userMsg, "Debes asignar un área al Colaborador.", "err");
+      return;
+    }
+
+    setMsg(userMsg, "Invitando… (generando contraseña)");
+    try{
+      const payload = {
+        nombre,
+        correo: email,
+        rol,
+        grupoTrabajoId: (gid && gid > 0) ? gid : null
+      };
+
+      const { res } = await fetchFirstOk(["/users","/Users","/usuarios","/Usuarios"], {
+        method:"POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo invitar");
+
+      userName.value = "";
+      userEmail.value = "";
+      userGroup.value = "";
+
+      setMsg(userMsg, "Usuario invitado. Se generó una contraseña temporal.", "ok");
+
+      const temp = data?.temporaryPassword || data?.tempPassword || data?.password || "";
+      openInviteModal({ nombre, email, tempPassword: temp });
+
+      await loadUsers();
+      await loadAssignees();
+      fillMetricsFilters();
+    }catch(e){
+      setMsg(userMsg, e?.message || "No se pudo invitar el usuario.", "err");
+    }
+  }
+
+  window.editUser = function(id){
+    const u = usersCache.find(x => Number(x.id) === Number(id));
+    if(!u) return;
+
+    selectedUser = u;
+    userModalTitle.textContent = "Modificar usuario";
+    userModalSub.textContent = `Usuario #${u.id}`;
+
+    uName.value = u.nombre || "";
+    uEmail.value = u.email || u.correo || "";
+    uRole.value = u.rol || "Colaborador";
+    uActive.value = String((u.isActive ?? true));
+    uForceMust.value = "false";
+
+    const gid = u.grupoTrabajoId ?? "";
+    uGroup.value = gid ? String(gid) : "";
+
+    updateRoleUiModal();
+
+    setMsg(userModalMsg, "—");
+    userModalBack.style.display = "flex";
+  }
+
+  function closeUserModal(){
+    userModalBack.style.display = "none";
+    selectedUser = null;
+    setMsg(userModalMsg, "—");
+  }
+  btnCloseUserModal.onclick = closeUserModal;
+  userModalBack.addEventListener("click", (e)=>{ if(e.target === userModalBack) closeUserModal(); });
+
+  btnSaveUser.onclick = async function(){
+    if(!selectedUser) return;
+
+    const id = selectedUser.id;
+    const nombre = uName.value.trim();
+    const correo = uEmail.value.trim();
+    const rol = uRole.value;
+    const gid = uGroup.value ? Number(uGroup.value) : 0;
+    const isActive = (uActive.value === "true");
+    const forceMustChangePassword = (uForceMust.value === "true");
+
+    if(!nombre || !correo){
+      setMsg(userModalMsg, "Nombre y email son obligatorios.", "err");
+      return;
+    }
+
+    if(rol === "Colaborador" && (!gid || gid <= 0)){
+      setMsg(userModalMsg, "Un Colaborador debe tener un área.", "err");
+      return;
+    }
+
+    setMsg(userModalMsg, "Guardando cambios…");
+    try{
+      const payload = {
+        nombre,
+        correo,
+        rol,
+        isActive,
+        forceMustChangePassword,
+        grupoTrabajoId: (gid && gid > 0) ? gid : null,
+        grupoTrabajoIdTouched: true
+      };
+
+      const { res } = await fetchFirstOk([`/users/${id}`,`/Users/${id}`,`/usuarios/${id}`,`/Usuarios/${id}`], {
+        method:"PUT",
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo guardar");
+
+      setMsg(userModalMsg, "Usuario actualizado.", "ok");
+      await loadUsers();
+      await loadAssignees();
+      fillMetricsFilters();
+      closeUserModal();
+      await loadTasks();
+    }catch(e){
+      setMsg(userModalMsg, e?.message || "No se pudo actualizar.", "err");
+    }
+  };
+
+  btnDeleteUserFromModal.onclick = async function(){
+    if(!selectedUser) return;
+    await deleteUser(selectedUser.id);
+    closeUserModal();
+  }
+
+  window.deleteUser = async function(id){
+    if(!confirm("⚠️ ¿Eliminar el usuario definitivamente?")) return;
+
+    setMsg(userMsg, "Eliminando…");
+    try{
+      const { res } = await fetchFirstOk([`/users/${id}`,`/Users/${id}`,`/usuarios/${id}`,`/Usuarios/${id}`], {
+        method:"DELETE",
+        headers: authHeaders()
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo eliminar");
+
+      setMsg(userMsg, "Usuario eliminado.", "ok");
+      await loadUsers();
+      await loadAssignees();
+      fillMetricsFilters();
+      await loadTasks();
+    }catch(e){
+      setMsg(userMsg, e?.message || "No se pudo eliminar el usuario.", "err");
+    }
+  }
+
+  async function fillAssigneesByGroup(){
+    const gid = taskGroup.value ? Number(taskGroup.value) : 0;
+    if(!gid){
+      taskAssignee.innerHTML = '<option value="">Selecciona un área</option>';
+      return;
+    }
+
+    try{
+      const { res } = await fetchFirstOk(
+        [`/users/assignees?groupId=${encodeURIComponent(gid)}`, `/Users/assignees?groupId=${encodeURIComponent(gid)}`],
+        { headers: authHeaders() }
+      );
+      const data = await safeJson(res);
+      const list = Array.isArray(data) ? data : [];
+
+      taskAssignee.innerHTML =
+        '<option value="">Sin asignar</option>' +
+        list.map(u => `<option value="${u.id}">${escapeHtml(u.nombre)} (${escapeHtml(u.correo || "")})</option>`).join("");
+
+      if(list.length === 0){
+        setMsg(taskMsg, "No hay colaboradores en esa área. Asigna usuarios a esa área.", "err");
+      }else{
+        if(taskMsg.classList.contains("err")){
+          setMsg(taskMsg, "Asignables cargados.", "ok");
+        }
+      }
+    }catch{
+      taskAssignee.innerHTML = '<option value="">No se pudieron cargar asignables</option>';
+    }
+  }
+
+  async function fillModalAssigneesByGroup(){
+    const gid = mGroup.value ? Number(mGroup.value) : 0;
+    if(!gid){
+      mAssignee.innerHTML = '<option value="">Selecciona un área</option>';
+      return;
+    }
+
+    try{
+      const { res } = await fetchFirstOk(
+        [`/users/assignees?groupId=${encodeURIComponent(gid)}`, `/Users/assignees?groupId=${encodeURIComponent(gid)}`],
+        { headers: authHeaders() }
+      );
+      const data = await safeJson(res);
+      const list = Array.isArray(data) ? data : [];
+
+      mAssignee.innerHTML =
+        '<option value="">Sin asignar</option>' +
+        list.map(u => `<option value="${u.id}">${escapeHtml(u.nombre)} (${escapeHtml(u.correo || "")})</option>`).join("");
+    }catch{
+      mAssignee.innerHTML = '<option value="">No se pudieron cargar asignables</option>';
+    }
+  }
+
+  async function createTask(){
+    const grupoTrabajoId = taskGroup.value ? Number(taskGroup.value) : 0;
+    const asignadoA = taskAssignee.value ? Number(taskAssignee.value) : null;
+    const titulo = taskTitle.value.trim();
+    const prioridad = taskPriority.value;
+    const descripcion = taskDesc.value.trim();
+    const fechaInicio = parseDateInput(taskStart.value);
+    const fechaLimite = parseDateInput(taskDue.value);
+
+    if(!grupoTrabajoId || !titulo){
+      setMsg(taskMsg, "Área y título son obligatorios.", "err");
+      return;
+    }
+
+    setMsg(taskMsg, "Creando tarea…");
+    try{
+      const payload = { grupoTrabajoId, asignadoA, titulo, prioridad, descripcion, fechaInicio, fechaLimite };
+      const { res } = await fetchFirstOk(["/tasks","/Tasks","/tareas","/Tareas"], {
+        method:"POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo crear");
+
+      taskTitle.value = "";
+      taskDesc.value = "";
+      taskAssignee.value = "";
+      taskStart.value = "";
+      taskDue.value = "";
+
+      setMsg(taskMsg, "Tarea creada.", "ok");
+      await loadTasks();
+    }catch(e){
+      setMsg(taskMsg, e?.message || "No se pudo crear la tarea.", "err");
+    }
+  }
+
+  window.openTask = function(id){
+    selectedTask = tasksCache.find(t => Number(t.id) === Number(id)) || null;
+    if(!selectedTask) return;
+
+    taskModalTitle.textContent = "Editar tarea";
+    taskModalSub.textContent = `Tarea #${selectedTask.id}`;
+
+    mTitle.value = selectedTask.titulo || "";
+    mDesc.value = selectedTask.descripcion || "";
+    mPriority.value = selectedTask.prioridad || "Media";
+    mGroup.value = selectedTask.grupoTrabajoId || "";
+    mAssignee.value = selectedTask.asignadoA || "";
+
+    mStart.value = toISODateValue(selectedTask.fechaInicio);
+    mDue.value = toISODateValue(selectedTask.fechaLimite);
+
+    fillModalAssigneesByGroup();
+
+    setMsg(taskModalMsg, "—");
+    taskModalBack.style.display = "flex";
+  }
+
+  function closeTaskModal(){
+    taskModalBack.style.display = "none";
+    selectedTask = null;
+  }
+  btnCloseTaskModal.onclick = closeTaskModal;
+  taskModalBack.addEventListener("click", (e)=>{ if(e.target === taskModalBack) closeTaskModal(); });
+
+  async function saveTask(){
+    if(!selectedTask) return;
+
+    const id = selectedTask.id;
+
+    const payload = {
+      grupoTrabajoId: mGroup.value ? Number(mGroup.value) : null,
+      asignadoA: mAssignee.value ? Number(mAssignee.value) : null,
+      titulo: mTitle.value.trim(),
+      prioridad: mPriority.value,
+      descripcion: mDesc.value.trim(),
+      fechaInicio: parseDateInput(mStart.value),
+      fechaLimite: parseDateInput(mDue.value)
+    };
+
+    setMsg(taskModalMsg, "Guardando…");
+    try{
+      const { res } = await fetchFirstOk([`/tasks/${id}`,`/Tasks/${id}`,`/tareas/${id}`,`/Tareas/${id}`], {
+        method:"PUT",
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo guardar");
+
+      setMsg(taskModalMsg, "Tarea actualizada.", "ok");
+      await loadTasks();
+      closeTaskModal();
+    }catch(e){
+      setMsg(taskModalMsg, e?.message || "No se pudo actualizar.", "err");
+    }
+  }
+
+  async function deleteTask(){
+    if(!selectedTask) return;
+    if(!confirm("¿Eliminar la tarea?")) return;
+
+    const id = selectedTask.id;
+    setMsg(taskModalMsg, "Eliminando…");
+
+    try{
+      const { res } = await fetchFirstOk([`/tasks/${id}`,`/Tasks/${id}`,`/tareas/${id}`,`/Tareas/${id}`], {
+        method:"DELETE",
+        headers: authHeaders()
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo eliminar");
+
+      setMsg(taskModalMsg, "Tarea eliminada.", "ok");
+      await loadTasks();
+      closeTaskModal();
+    }catch(e){
+      setMsg(taskModalMsg, e?.message || "No se pudo eliminar.", "err");
+    }
+  }
+
+  async function approveTask(){
+    if(!selectedTask) return;
+    if(!confirm("¿Aprobar y cerrar definitivamente la tarea?")) return;
+
+    const id = selectedTask.id;
+    setMsg(taskModalMsg, "Aprobando…");
+
+    try{
+      const { res } = await fetchFirstOk([`/tasks/${id}/approve`, `/Tasks/${id}/approve`, `/tareas/${id}/approve`, `/Tareas/${id}/approve`], {
+        method:"PUT",
+        headers: authHeaders()
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo aprobar");
+
+      setMsg(taskModalMsg, "Tarea cerrada definitivamente.", "ok");
+      await loadTasks();
+      closeTaskModal();
+    }catch(e){
+      setMsg(taskModalMsg, e?.message || "No se pudo aprobar.", "err");
+    }
+  }
+
+  function applyTaskFilters(list){
+    const text = (fText.value || "").trim().toLowerCase();
+    const gid = fGroup.value ? Number(fGroup.value) : 0;
+    const st = fStatus.value || "";
+    const pr = fPriority.value || "";
+
+    return (Array.isArray(list) ? list : []).filter(t => {
+      if(gid && Number(t.grupoTrabajoId) !== gid) return false;
+      if(st && String(t.estado) !== st) return false;
+      if(pr && String(t.prioridad || "") !== pr) return false;
+
+      if(text){
+        const hay = `${t.titulo||""} ${t.descripcion||""}`.toLowerCase();
+        if(!hay.includes(text)) return false;
+      }
+      return true;
+    });
+  }
+
+  function clearFilters(){
+    fText.value = "";
+    fGroup.value = "";
+    fStatus.value = "";
+    fPriority.value = "";
+    renderTasksFiltered();
+  }
+
+  function fillMetricsFilters(){
+    const optsU = ['<option value="">Todos</option>']
+      .concat(assigneesCache.map(u => `<option value="${u.id}">${escapeHtml(u.nombre)} (${escapeHtml(u.correo||"")})</option>`));
+    mUser.innerHTML = optsU.join("");
+
+    const y = new Date().getFullYear();
+    const years = [];
+    for(let i = y-2; i <= y+1; i++){
+      years.push(`<option value="${i}" ${i===y ? "selected":""}>${i}</option>`);
+    }
+    mYear.innerHTML = years.join("");
+  }
+
+  async function loadMetrics(){
+    const year = Number(mYear.value) || new Date().getFullYear();
+    const month = mMonth.value ? Number(mMonth.value) : null;
+    const userId = mUser.value ? Number(mUser.value) : null;
+
+    const qs = new URLSearchParams();
+    qs.set("year", String(year));
+    if(month && month >= 1 && month <= 12) qs.set("month", String(month));
+    if(userId && userId > 0) qs.set("userId", String(userId));
+
+    setMsg(metricsMsg, "Cargando métricas…");
+    try{
+      const { res } = await fetchFirstOk([`/metrics/completion?${qs.toString()}`, `/Metrics/completion?${qs.toString()}`], {
+        headers: authHeaders()
+      });
+      const data = await safeJson(res);
+      if(!res.ok) throw new Error(data?.message || "No se pudo cargar métricas");
+
+      const onTime = Number(data?.onTime || 0);
+      const late = Number(data?.late || 0);
+      const total = Number(data?.total || (onTime + late));
+
+      const who = userId ? (assigneesCache.find(x => Number(x.id)===Number(userId))?.nombre || `Usuario ${userId}`) : "Todos";
+      const when = month ? `${month}/${year}` : `${year}`;
+      metricsSub.textContent = `Filtro: ${who} · Periodo: ${when} · Total cerradas: ${total}`;
+
+      drawDonut(metricsChart, onTime, late);
+      setMsg(metricsMsg, "Métricas actualizadas.", "ok");
+    }catch(e){
+      drawDonut(metricsChart, 0, 0);
+      metricsSub.textContent = "—";
+      setMsg(metricsMsg, e?.message || "Error al cargar métricas.", "err");
+    }
+  }
+
+  function drawDonut(canvas, onTime, late){
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+
+    const total = onTime + late;
+    const cx = w/2, cy = h/2;
+    const r = Math.min(w,h) * 0.30;
+    const thick = Math.max(18, r*0.35);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.lineWidth = thick;
+    ctx.strokeStyle = "rgba(255,255,255,.10)";
+    ctx.stroke();
+
+    if(total <= 0){
+      ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.font = "900 18px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("Sin datos", cx, cy+6);
+      return;
+    }
+
+    const start = -Math.PI/2;
+    const onAngle = (onTime/total) * Math.PI*2;
+    const lateAngle = (late/total) * Math.PI*2;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, start, start + onAngle);
+    ctx.lineWidth = thick;
+    ctx.strokeStyle = "rgba(255,255,255,.85)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, start + onAngle, start + onAngle + lateAngle);
+    ctx.lineWidth = thick;
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+    ctx.stroke();
+
+    const pct = Math.round((onTime/total)*100);
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    ctx.font = "900 32px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(`${pct}%`, cx, cy - 8);
+
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    ctx.font = "800 14px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+    ctx.fillText("A tiempo", cx, cy + 14);
+
+    const lx = 24;
+    ctx.textAlign = "left";
+    ctx.font = "800 14px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fillText(`A tiempo: ${onTime}`, lx, h - 44);
+
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.fillText(`Atrasado: ${late}`, lx, h - 24);
+  }
+
+  btnCreateGroup.onclick = createGroup;
+  btnCreateUser.onclick = createUser;
+  btnCreateTask.onclick = createTask;
+
+  userRole.addEventListener("change", updateRoleUiInvite);
+  uRole.addEventListener("change", updateRoleUiModal);
+
+  taskGroup.addEventListener("change", fillAssigneesByGroup);
+  mGroup.addEventListener("change", fillModalAssigneesByGroup);
+
+  btnSaveTask.onclick = saveTask;
+  btnDeleteTask.onclick = deleteTask;
+  btnApproveTask.onclick = approveTask;
+
+  fText.addEventListener("input", renderTasksFiltered);
+  fGroup.addEventListener("change", renderTasksFiltered);
+  fStatus.addEventListener("change", renderTasksFiltered);
+  fPriority.addEventListener("change", renderTasksFiltered);
+
+  btnClearFilters.onclick = clearFilters;
+  btnReloadTasks.onclick = loadTasks;
+
+  btnLoadMetrics.onclick = loadMetrics;
+  mUser.addEventListener("change", loadMetrics);
+  mYear.addEventListener("change", loadMetrics);
+  mMonth.addEventListener("change", loadMetrics);
+
+  (function init(){
+    const tk = token();
+    if(!tk){
+      window.location.href = "login.html";
+      return;
+    }
+    loadAll();
+  })();
+  </script>
+</body>
+</html>
